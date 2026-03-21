@@ -1,0 +1,80 @@
+<!-- pages/index/index.wxml -->
+<view class="container">
+  <!-- 背景装饰 -->
+  <view class="bg-decoration">
+    <view class="bg-orb bg-orb-1"></view>
+    <view class="bg-orb bg-orb-2"></view>
+    <view class="bg-orb bg-orb-3"></view>
+  </view>
+
+  <!-- 页面标题 -->
+  <view class="header">
+    <view class="title">胶国杀小助手</view>
+    <view class="subtitle">打出你的最强胶</view>
+  </view>
+
+  <!-- 卡片区域 -->
+  <view class="cards-wrapper">
+    <!-- 左侧切换按钮 -->
+    <view class="arrow-btn arrow-left" bindtap="onPrevTap">
+      <text class="arrow-icon">‹</text>
+    </view>
+
+    <!-- 中间卡片 -->
+    <view class="card-container">
+      <block wx:for="{{cards}}" wx:key="id">
+        <view 
+          class="card {{currentIndex === index ? 'card-active' : 'card-inactive'}}"
+          style="--accent-color: {{item.color}}; --card-bg: {{item.bgGradient}};"
+          bindtap="onCardTap"
+          data-type="{{item.id}}"
+        >
+          <view class="card-glow"></view>
+          <view class="card-content">
+            <view class="card-image-wrapper">
+              <image 
+                class="card-image" 
+                src="{{item.image}}" 
+                mode="aspectFill"
+                lazy-load
+              />
+              <view class="card-image-placeholder" wx:if="{{!item.image}}">
+                <text class="placeholder-icon">{{item.id === 'character' ? '⚔️' : '🛡️'}}</text>
+              </view>
+            </view>
+            <view class="card-info">
+              <view class="card-title" style="color: {{item.color}};">{{item.title}}</view>
+              <view class="card-subtitle">{{item.subtitle}}</view>
+            </view>
+            <view class="card-enter">
+              <text class="enter-text">点击进入</text>
+              <text class="enter-arrow">→</text>
+            </view>
+          </view>
+        </view>
+      </block>
+    </view>
+
+    <!-- 右侧切换按钮 -->
+    <view class="arrow-btn arrow-right" bindtap="onNextTap">
+      <text class="arrow-icon">›</text>
+    </view>
+  </view>
+
+  <!-- 指示器 -->
+  <view class="indicators">
+    <view 
+      class="indicator {{currentIndex === 0 ? 'indicator-active' : ''}}"
+      style="--indicator-color: {{cards[0].color}};"
+    ></view>
+    <view 
+      class="indicator {{currentIndex === 1 ? 'indicator-active' : ''}}"
+      style="--indicator-color: {{cards[1].color}};"
+    ></view>
+  </view>
+
+  <!-- 底部提示 -->
+  <view class="footer-tip">
+    <text class="tip-text">点击两侧箭头切换卡片 · 点击卡片内容进入详情</text>
+  </view>
+</view>
