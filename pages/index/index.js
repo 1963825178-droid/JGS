@@ -7,7 +7,7 @@ Page({
         id: 'role1',
         title: '智川内堀',
         subtitle: '黄典奎',
-        image: '/images/智川内堀-黄典奎.jpg',
+        image: 'cloud://prod-4ggix83ac84d66af.7072-prod-4ggix83ac84d66af-1413711905/智川内堀-黄典奎.jpg',
         color: '#00ff88',
         bgGradient: 'linear-gradient(135deg, #1a3a2e 0%, #0d1f17 100%)'
       },
@@ -15,7 +15,7 @@ Page({
         id: 'role2',
         title: '胶杯圣主',
         subtitle: '王浩',
-        image: '/images/胶杯圣主-王浩.jpg',
+        image: 'cloud://prod-4ggix83ac84d66af.7072-prod-4ggix83ac84d66af-1413711905/胶杯圣主-王浩.jpg',
         color: '#ff9500',
         bgGradient: 'linear-gradient(135deg, #3a2a1a 0%, #1f170d 100%)'
       },
@@ -23,7 +23,7 @@ Page({
         id: 'role3',
         title: '焦糖晚餐',
         subtitle: '程一帆',
-        image: '/images/焦糖晚餐-程一帆.png',
+        image: 'cloud://prod-4ggix83ac84d66af.7072-prod-4ggix83ac84d66af-1413711905/焦糖晚餐-程一帆.jpg',
         color: '#ff69b4',
         bgGradient: 'linear-gradient(135deg, #3a1a2e 0%, #2d1f17 100%)'
       },
@@ -31,7 +31,7 @@ Page({
         id: 'role4',
         title: '饺嗣率谛',
         subtitle: '文晓帅',
-        image: '/images/饺嗣率谛-文晓帅 .png',
+        image: 'cloud://prod-4ggix83ac84d66af.7072-prod-4ggix83ac84d66af-1413711905/饺嗣率谛-文晓帅.jpg',
         color: '#00bfff',
         bgGradient: 'linear-gradient(135deg, #1a2a3a 0%, #0d1f2d 100%)'
       },
@@ -39,7 +39,7 @@ Page({
         id: 'role5',
         title: '原音修士',
         subtitle: '王知翰',
-        image: '/images/原音修士-王知翰.png',
+        image: 'cloud://prod-4ggix83ac84d66af.7072-prod-4ggix83ac84d66af-1413711905/原音修士-王知翰.jpg',
         color: '#9932cc',
         bgGradient: 'linear-gradient(135deg, #2e1a3a 0%, #1f172d 100%)'
       }

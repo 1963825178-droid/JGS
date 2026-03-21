@@ -17,16 +17,21 @@
     <view class="nav-placeholder"></view>
   </view>
 
-  <!-- 技能名称和范围说明 -->
-  <view class="skill-header">
+  <!-- 技能名称和范围说明（role3/4/5 使用流式布局） -->
+  <view class="skill-header-flow" wx:if="{{type === 'role3' || type === 'role4' || type === 'role5'}}">
     <view class="skill-name">【{{skillName}}】</view>
-    <view class="range-note" wx:if="{{type === 'role1' || type === 'role2'}}">数值范围：1~3</view>
     <view class="range-note" wx:if="{{type === 'role3'}}">可食用牌指的是牌面插画包含正常食材的牌</view>
     <view class="range-note" wx:if="{{type === 'role4'}}">调整手牌数后可点击记录；转化牌后点击已记录的牌名以移除</view>
+    <view class="range-note" wx:if="{{type === 'role5'}}">当你展示手牌时，你获得1点蓄力点</view>
   </view>
 
   <!-- 角色1：装备栏废除区域 -->
   <view class="equip-section" wx:if="{{type === 'role1'}}">
+    <!-- 流式布局的技能头部（v1.1.0风格） -->
+    <view class="skill-header-flow">
+      <view class="skill-name">【{{skillName}}】</view>
+      <view class="range-note">数值范围：1~3</view>
+    </view>
     <view class="equip-title">装备栏废除</view>
     <view class="equip-grid">
       <block wx:for="{{equipSlots}}" wx:key="id">
@@ -43,7 +48,11 @@
     </view>
   </view>
 
-  <!-- 属性列表 -->
+  <!-- 属性列表（role1/role2 使用流式布局） -->
+  <view class="skill-header-flow" wx:if="{{type === 'role2'}}">
+    <view class="skill-name">【{{skillName}}】</view>
+    <view class="range-note">数值范围：1~3</view>
+  </view>
   <scroll-view class="attr-list" scroll-y>
     <block wx:for="{{attributes}}" wx:key="key">
       <view class="attr-item" style="--attr-color: {{item.color}};">
@@ -278,11 +287,6 @@
 
   <!-- 角色5：王知翰 - 蓄力点 -->
   <view class="charge-section" wx:if="{{type === 'role5'}}">
-    <view class="skill-header">
-      <view class="skill-name">【{{skillName}}】</view>
-      <view class="range-note">当你展示手牌时，你获得1点蓄力点</view>
-    </view>
-    
     <view class="charge-display">
       <view class="charge-title">蓄力点</view>
       <view class="charge-controls">
