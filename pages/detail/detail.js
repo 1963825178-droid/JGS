@@ -10,7 +10,12 @@ Page({
     icon: '',
     attributes: [],
     storageKey: '',
-    max3Count: 0
+    max3Count: 0,
+    // 角色1：装备栏数据
+    equipSlots: [],
+    // 角色2：体力失去提示
+    showWarning: false,
+    warningTimer: null
   },
 
   onLoad(options) {
@@ -55,9 +60,38 @@ Page({
         { key: 'givenCards', name: '其他议事角色交给你的牌数', value: data.givenCards, min: 1, max: 3, step: 1, color: '#6bcbff', icon: '🃏' },
         { key: 'drawCards', name: '其他议事角色交牌后的摸牌数', value: data.drawCards, min: 1, max: 3, step: 1, color: '#a855f7', icon: '📤' },
         { key: 'targetCount', name: '所有意见牌当【杀】的目标数', value: data.targetCount, min: 1, max: 3, step: 1, color: '#ffd93d', icon: '🗡️' }
-      ]
+      ],
+      // 初始化装备栏数据
+      equipSlots: this.initEquipSlots()
     });
     this.calculateMax3Count();
+  },
+
+  // 初始化装备栏
+  initEquipSlots() {
+    const storageData = wx.getStorageSync('role1EquipSlots');
+    if (storageData) {
+      return storageData;
+    }
+    // 5个装备栏：武器、防具、进攻马、防御马、宝物
+    const defaultSlots = [
+      { id: 0, name: '武器', icon: '⚔️', disabled: false },
+      { id: 1, name: '防具', icon: '🛡️', disabled: false },
+      { id: 2, name: '进攻马', icon: '🐎', disabled: false },
+      { id: 3, name: '防御马', icon: '🐴', disabled: false },
+      { id: 4, name: '宝物', icon: '💎', disabled: false }
+    ];
+    wx.setStorageSync('role1EquipSlots', defaultSlots);
+    return defaultSlots;
+  },
+
+  // 切换装备栏废除状态
+  toggleEquip(e) {
+    const { index } = e.currentTarget.dataset;
+    const equipSlots = this.data.equipSlots;
+    equipSlots[index].disabled = !equipSlots[index].disabled;
+    this.setData({ equipSlots });
+    wx.setStorageSync('role1EquipSlots', equipSlots);
   },
 
   // 角色2 - 王浩（胶杯圣主）
@@ -98,12 +132,34 @@ Page({
       this.setData({ attributes });
       this.saveData();
       this.calculateMax3Count();
+      
+      // 角色2：数值到达3时显示体力失去提示
+      if (this.data.type === 'role2' && attr.value === 3) {
+        this.showWarningTip();
+      }
     } else {
       wx.showToast({
         title: '已达最大值',
         icon: 'none'
       });
     }
+  },
+
+  // 显示体力失去警告提示
+  showWarningTip() {
+    // 清除之前的定时器
+    if (this.data.warningTimer) {
+      clearTimeout(this.data.warningTimer);
+    }
+    
+    this.setData({ showWarning: true });
+    
+    // 1.8秒后淡出
+    const timer = setTimeout(() => {
+      this.setData({ showWarning: false, warningTimer: null });
+    }, 1800);
+    
+    this.setData({ warningTimer: timer });
   },
 
   // 减少属性值
