@@ -63,14 +63,12 @@
 
   <!-- 指示器 -->
   <view class="indicators">
-    <view 
-      class="indicator {{currentIndex === 0 ? 'indicator-active' : ''}}"
-      style="--indicator-color: {{cards[0].color}};"
-    ></view>
-    <view 
-      class="indicator {{currentIndex === 1 ? 'indicator-active' : ''}}"
-      style="--indicator-color: {{cards[1].color}};"
-    ></view>
+    <block wx:for="{{cards}}" wx:key="id">
+      <view 
+        class="indicator {{currentIndex === index ? 'indicator-active' : ''}}"
+        style="--indicator-color: {{item.color}};"
+      ></view>
+    </block>
   </view>
 
   <!-- 底部提示 -->

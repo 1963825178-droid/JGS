@@ -20,7 +20,9 @@
   <!-- 技能名称和范围说明 -->
   <view class="skill-header">
     <view class="skill-name">【{{skillName}}】</view>
-    <view class="range-note">数值范围：1~3</view>
+    <view class="range-note" wx:if="{{type === 'role1' || type === 'role2'}}">数值范围：1~3</view>
+    <view class="range-note" wx:if="{{type === 'role3'}}">可食用牌指的是牌面插画包含正常食材的牌</view>
+    <view class="range-note" wx:if="{{type === 'role4'}}">调整手牌数后可点击记录；转化牌后点击已记录的牌名以移除</view>
   </view>
 
   <!-- 角色1：装备栏废除区域 -->
@@ -95,5 +97,212 @@
   <!-- 角色2：体力失去警告提示 -->
   <view class="warning-toast {{showWarning ? 'warning-show' : ''}}" wx:if="{{type === 'role2'}}">
     <text class="warning-text">本次发动本技能后你须失去1点体力</text>
+  </view>
+
+  <!-- 角色3：程一帆 - 可食用牌 -->
+  <view class="edible-section" wx:if="{{type === 'role3'}}">
+    <view class="edible-grid-4">
+      <block wx:for="{{edibleCards}}" wx:key="index">
+        <view 
+          class="edible-card {{item.active ? 'edible-active' : ''}}" 
+          bindtap="toggleEdibleCard" 
+          data-index="{{index}}"
+        >
+          <text class="edible-card-name">{{item.name}}</text>
+        </view>
+      </block>
+    </view>
+    
+    <view class="custom-section-title">军争牌堆外可食用牌</view>
+    <view class="edible-grid">
+      <block wx:for="{{customEdibleCards}}" wx:key="index">
+        <view 
+          class="edible-card {{item.active ? 'edible-active' : ''}}" 
+          bindtap="toggleCustomEdibleCard" 
+          data-index="{{index}}"
+        >
+          <text class="edible-card-name">{{item.name}}</text>
+          <view class="delete-btn" catchtap="deleteCustomEdibleCard" data-index="{{index}}">×</view>
+        </view>
+      </block>
+      <view class="add-card-btn" bindtap="showAddEdibleDialog">
+        <text class="add-card-icon">+</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 添加可食用牌对话框 -->
+  <view class="dialog-mask {{showAddEdibleDialog ? 'dialog-show' : ''}}" wx:if="{{showAddEdibleDialog}}" catchtouchmove="true"></view>
+  <view class="dialog-box {{showAddEdibleDialog ? 'dialog-show' : ''}}" wx:if="{{showAddEdibleDialog}}">
+    <view class="dialog-title">添加军争牌堆外可食用牌</view>
+    <input 
+      class="dialog-input" 
+      placeholder="请输入牌名" 
+      value="{{newEdibleCardName}}" 
+      bindinput="inputEdibleCardName"
+      focus="{{showAddEdibleDialog}}"
+      cursor-spacing="120"
+    />
+    <view class="dialog-buttons">
+      <view class="dialog-btn cancel" bindtap="hideAddEdibleDialog">取消</view>
+      <view class="dialog-btn confirm" bindtap="confirmAddEdibleCard">确认</view>
+    </view>
+  </view>
+
+  <!-- 角色4：文晓帅 - 记录牌名 -->
+  <view class="record-section" wx:if="{{type === 'role4'}}">
+    <view class="recorded-area">
+      <view class="recorded-title">已记录的牌名</view>
+      <view class="recorded-grid" wx:if="{{recordedCards.length > 0}}">
+        <block wx:for="{{recordedCards}}" wx:key="index">
+          <view class="recorded-card" bindtap="removeRecordedCard" data-name="{{item.name}}" data-type="{{item.type}}">
+            <text class="recorded-card-name">{{item.name}}</text>
+            <view class="delete-btn">×</view>
+          </view>
+        </block>
+      </view>
+      <view class="empty-tip" wx:else>点击下方框框记录牌名</view>
+    </view>
+    
+    <view class="card-section">
+      <view class="card-section-title">基本牌</view>
+      <view class="card-grid">
+        <block wx:for="{{basicCards}}" wx:key="index">
+          <view 
+            class="card-item {{item.recorded ? 'card-recorded' : ''}}" 
+            bindtap="toggleBasicCard" 
+            data-index="{{index}}"
+          >
+            <text class="card-name">{{item.name}}</text>
+          </view>
+        </block>
+        <view class="add-card-btn small" bindtap="showAddCardDialog" data-type="basic">
+          <text class="add-card-icon">+</text>
+        </view>
+      </view>
+      <!-- 自定义基本牌 -->
+      <view class="card-grid" wx:if="{{customBasicCards.length > 0}}">
+        <block wx:for="{{customBasicCards}}" wx:key="index">
+          <view 
+            class="card-item {{item.recorded ? 'card-recorded' : ''}}" 
+            bindtap="toggleCustomBasicCard" 
+            data-index="{{index}}"
+          >
+            <text class="card-name">{{item.name}}</text>
+            <view class="delete-btn" catchtap="deleteCustomCard" data-index="{{index}}" data-type="basic">×</view>
+          </view>
+        </block>
+      </view>
+    </view>
+    
+    <view class="card-section">
+      <view class="card-section-title">锦囊牌</view>
+      <view class="card-grid">
+        <block wx:for="{{treasureCards}}" wx:key="index">
+          <view 
+            class="card-item {{item.recorded ? 'card-recorded' : ''}}" 
+            bindtap="toggleTreasureCard" 
+            data-index="{{index}}"
+          >
+            <text class="card-name">{{item.name}}</text>
+          </view>
+        </block>
+        <view class="add-card-btn small" bindtap="showAddCardDialog" data-type="treasure">
+          <text class="add-card-icon">+</text>
+        </view>
+      </view>
+      <!-- 自定义锦囊牌 -->
+      <view class="card-grid" wx:if="{{customTreasureCards.length > 0}}">
+        <block wx:for="{{customTreasureCards}}" wx:key="index">
+          <view 
+            class="card-item {{item.recorded ? 'card-recorded' : ''}}" 
+            bindtap="toggleCustomTreasureCard" 
+            data-index="{{index}}"
+          >
+            <text class="card-name">{{item.name}}</text>
+            <view class="delete-btn" catchtap="deleteCustomCard" data-index="{{index}}" data-type="treasure">×</view>
+          </view>
+        </block>
+      </view>
+    </view>
+    
+    <view class="card-section">
+      <view class="card-section-title">装备牌</view>
+      <view class="card-grid">
+        <block wx:for="{{equipCards}}" wx:key="index">
+          <view 
+            class="card-item {{item.recorded ? 'card-recorded' : ''}}" 
+            bindtap="toggleEquipCard" 
+            data-index="{{index}}"
+          >
+            <text class="card-name">{{item.name}}</text>
+          </view>
+        </block>
+        <view class="add-card-btn small" bindtap="showAddCardDialog" data-type="equip">
+          <text class="add-card-icon">+</text>
+        </view>
+      </view>
+      <!-- 自定义装备牌 -->
+      <view class="card-grid" wx:if="{{customEquipCards.length > 0}}">
+        <block wx:for="{{customEquipCards}}" wx:key="index">
+          <view 
+            class="card-item {{item.recorded ? 'card-recorded' : ''}}" 
+            bindtap="toggleCustomEquipCard" 
+            data-index="{{index}}"
+          >
+            <text class="card-name">{{item.name}}</text>
+            <view class="delete-btn" catchtap="deleteCustomCard" data-index="{{index}}" data-type="equip">×</view>
+          </view>
+        </block>
+      </view>
+    </view>
+  </view>
+
+  <!-- 添加记录牌名对话框 -->
+  <view class="dialog-mask {{showAddCardDialog ? 'dialog-show' : ''}}" wx:if="{{showAddCardDialog}}" catchtouchmove="true"></view>
+  <view class="dialog-box {{showAddCardDialog ? 'dialog-show' : ''}}" wx:if="{{showAddCardDialog}}">
+    <view class="dialog-title">添加计划外牌名</view>
+    <input 
+      class="dialog-input" 
+      placeholder="请输入牌名" 
+      value="{{newCardName}}" 
+      bindinput="inputCardName"
+      focus="{{showAddCardDialog}}"
+      cursor-spacing="120"
+    />
+    <view class="dialog-buttons">
+      <view class="dialog-btn cancel" bindtap="hideAddCardDialog">取消</view>
+      <view class="dialog-btn confirm" bindtap="confirmAddCard">确认</view>
+    </view>
+  </view>
+
+  <!-- 角色5：王知翰 - 蓄力点 -->
+  <view class="charge-section" wx:if="{{type === 'role5'}}">
+    <view class="skill-header">
+      <view class="skill-name">【{{skillName}}】</view>
+      <view class="range-note">当你展示手牌时，你获得1点蓄力点</view>
+    </view>
+    
+    <view class="charge-display">
+      <view class="charge-title">蓄力点</view>
+      <view class="charge-controls">
+        <view 
+          class="charge-btn charge-btn-minus {{chargePoints <= 0 ? 'charge-btn-disabled' : ''}}" 
+          bindtap="decreaseCharge"
+        >
+          <text class="charge-btn-icon">−</text>
+        </view>
+        <view class="charge-value-wrapper">
+          <text class="charge-value">{{chargePoints}}</text>
+        </view>
+        <view 
+          class="charge-btn charge-btn-plus {{chargePoints >= 3 ? 'charge-btn-disabled' : ''}}" 
+          bindtap="increaseCharge"
+        >
+          <text class="charge-btn-icon">+</text>
+        </view>
+      </view>
+      <view class="charge-range">0 ~ 3</view>
+    </view>
   </view>
 </view>

@@ -18,6 +18,30 @@ Page({
         image: '/images/胶杯圣主-王浩.jpg',
         color: '#ff9500',
         bgGradient: 'linear-gradient(135deg, #3a2a1a 0%, #1f170d 100%)'
+      },
+      {
+        id: 'role3',
+        title: '焦糖晚餐',
+        subtitle: '程一帆',
+        image: '/images/焦糖晚餐-程一帆.png',
+        color: '#ff69b4',
+        bgGradient: 'linear-gradient(135deg, #3a1a2e 0%, #2d1f17 100%)'
+      },
+      {
+        id: 'role4',
+        title: '饺嗣率谛',
+        subtitle: '文晓帅',
+        image: '/images/饺嗣率谛-文晓帅 .png',
+        color: '#00bfff',
+        bgGradient: 'linear-gradient(135deg, #1a2a3a 0%, #0d1f2d 100%)'
+      },
+      {
+        id: 'role5',
+        title: '原音修士',
+        subtitle: '王知翰',
+        image: '/images/原音修士-王知翰.png',
+        color: '#9932cc',
+        bgGradient: 'linear-gradient(135deg, #2e1a3a 0%, #1f172d 100%)'
       }
     ]
   },
@@ -28,13 +52,15 @@ Page({
 
   // 切换到上一个
   onPrevTap() {
-    const newIndex = this.data.currentIndex === 0 ? 1 : 0;
+    const total = this.data.cards.length;
+    const newIndex = (this.data.currentIndex - 1 + total) % total;
     this.setData({ currentIndex: newIndex });
   },
 
   // 切换到下一个
   onNextTap() {
-    const newIndex = this.data.currentIndex === 1 ? 0 : 1;
+    const total = this.data.cards.length;
+    const newIndex = (this.data.currentIndex + 1) % total;
     this.setData({ currentIndex: newIndex });
   },
 
