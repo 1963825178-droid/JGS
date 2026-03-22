@@ -18,7 +18,7 @@
   </view>
 
   <!-- 技能名称和范围说明（role3/4/5 使用流式布局） -->
-  <view class="skill-header-flow" wx:if="{{type === 'role3' || type === 'role4' || type === 'role5'}}">
+  <view class="skill-header-flow" wx:if="{{type === 'role3' || type === 'role4' || type === 'role5' || type === 'role6' || type === 'role7' || type === 'role8' || type === 'role9'}}">
     <view class="skill-name">【{{skillName}}】</view>
     <view class="range-note" wx:if="{{type === 'role3'}}">可食用牌指的是牌面插画包含正常食材的牌</view>
     <view class="range-note" wx:if="{{type === 'role4'}}">调整手牌数后可点击记录；转化牌后点击已记录的牌名以移除</view>
@@ -307,6 +307,257 @@
         </view>
       </view>
       <view class="charge-range">0 ~ 3</view>
+    </view>
+  </view>
+
+  <!-- 角色6：黄奕龙 - 摔打（锻标记） -->
+  <view class="forge-section" wx:if="{{type === 'role6'}}">
+    <view class="forge-display">
+      <view class="forge-title">锻标记</view>
+      <view class="forge-controls">
+        <view 
+          class="charge-btn charge-btn-minus {{forgeCount <= 0 ? 'charge-btn-disabled' : ''}}" 
+          bindtap="decreaseForge"
+        >
+          <text class="charge-btn-icon">−</text>
+        </view>
+        <view class="charge-value-wrapper forge-value-wrapper">
+          <text class="charge-value forge-value">{{forgeCount}}</text>
+        </view>
+        <view 
+          class="charge-btn charge-btn-plus" 
+          bindtap="increaseForge"
+        >
+          <text class="charge-btn-icon">+</text>
+        </view>
+      </view>
+      <view class="charge-range">0 ~ 无上限</view>
+    </view>
+  </view>
+
+  <!-- 角色7：西西弗胶 - 胶石 -->
+  <view class="merge-section" wx:if="{{type === 'role7'}}">
+    <view class="merge-items-list">
+      <block wx:for="{{mergeItems}}" wx:key="id">
+        <view 
+          class="merge-item {{item.isRed || item.isFirst ? 'merge-item-red' : ''}} {{item.selected ? 'merge-item-selected' : ''}} {{item.mergeDepth ? 'merge-depth-' + item.mergeDepth : ''}}" 
+          bindtap="selectMergeItem"
+          data-index="{{index}}"
+        >
+          <view class="merge-item-number">{{item.isFirst ? '①' : (index === 1 ? '②' : (index === 2 ? '③' : '④'))}}</view>
+          <view class="merge-item-content">{{item.content}}</view>
+        </view>
+      </block>
+    </view>
+    <view class="merge-buttons">
+      <view 
+        class="merge-confirm-btn {{mergeConfirmEnabled ? '' : 'merge-btn-disabled'}}" 
+        bindtap="confirmMerge"
+      >
+        <text>确认</text>
+      </view>
+      <view 
+        class="merge-refresh-btn {{mergeItems.length >= 4 ? 'merge-btn-disabled' : ''}}" 
+        bindtap="requestRefresh"
+        wx:if="{{!refreshConfirming}}"
+      >
+        <text>刷新</text>
+      </view>
+      <view class="merge-refresh-confirm" wx:if="{{refreshConfirming}}">
+        <text class="refresh-tip">确定要刷新吗？</text>
+        <view class="refresh-btns">
+          <view class="refresh-cancel-btn" bindtap="cancelRefresh">
+            <text>取消</text>
+          </view>
+          <view class="refresh-ok-btn" bindtap="confirmRefresh">
+            <text>确认刷新</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 角色8：闫方正&文晓帅 - 皇战 -->
+  <view class="king-section" wx:if="{{type === 'role8'}}">
+    <!-- 大王/小王选择区 -->
+    <view class="king-area king-area-red">
+      <view class="king-label">本轮的大王</view>
+      <view class="king-card-display" bindtap="startSelectKing">
+        <text class="king-card-text" wx:if="{{kingCard}}">{{kingCard}}</text>
+        <text class="king-card-placeholder" wx:else>为大王选择牌名</text>
+      </view>
+      <view class="king-remove-btn" wx:if="{{kingCard && !selectingFor}}" catchtap="removeKingCard">
+        <text>移除</text>
+      </view>
+    </view>
+    <view class="king-area king-area-gray">
+      <view class="king-label">本轮的小王</view>
+      <view class="king-card-display" bindtap="startSelectSmallKing">
+        <text class="king-card-text" wx:if="{{smallKingCard}}">{{smallKingCard}}</text>
+        <text class="king-card-placeholder" wx:else>为小王选择牌名</text>
+      </view>
+      <view class="king-remove-btn" wx:if="{{smallKingCard && !selectingFor}}" catchtap="removeSmallKingCard">
+        <text>移除</text>
+      </view>
+    </view>
+    <!-- 提示语 -->
+    <view class="king-hint">点数值：小王=14、大王=15；王牌：指点数不小于K的牌。</view>
+    <!-- 取消选择按钮 -->
+    <view class="king-cancel-btn" wx:if="{{selectingFor}}" bindtap="cancelSelectR8">
+      <text>取消选择</text>
+    </view>
+
+    <!-- 牌库（选择模式下可点击） -->
+    <view class="r8-card-section">
+      <view class="card-section-title">基本牌</view>
+      <view class="card-grid">
+        <block wx:for="{{r8BasicCards}}" wx:key="index">
+          <view 
+            class="card-item {{selectingFor ? 'r8-card-selectable' : 'r8-card-dim'}}" 
+            bindtap="selectR8Card" 
+            data-name="{{item.name}}"
+          >
+            <text class="card-name">{{item.name}}</text>
+          </view>
+        </block>
+        <view class="add-card-btn small" bindtap="showAddR8CardDialog" data-type="basic" wx:if="{{selectingFor}}">
+          <text class="add-card-icon">+</text>
+        </view>
+      </view>
+      <view class="card-grid" wx:if="{{r8CustomBasicCards.length > 0}}">
+        <block wx:for="{{r8CustomBasicCards}}" wx:key="index">
+          <view 
+            class="card-item {{selectingFor ? 'r8-card-selectable' : 'r8-card-dim'}}" 
+            bindtap="selectR8Card" 
+            data-name="{{item.name}}"
+          >
+            <text class="card-name">{{item.name}}</text>
+            <view class="delete-btn" catchtap="deleteR8CustomCard" data-index="{{index}}" data-type="basic" wx:if="{{selectingFor}}">×</view>
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <view class="r8-card-section">
+      <view class="card-section-title">锦囊牌</view>
+      <view class="card-grid">
+        <block wx:for="{{r8TreasureCards}}" wx:key="index">
+          <view 
+            class="card-item {{selectingFor ? 'r8-card-selectable' : 'r8-card-dim'}}" 
+            bindtap="selectR8Card" 
+            data-name="{{item.name}}"
+          >
+            <text class="card-name">{{item.name}}</text>
+          </view>
+        </block>
+        <view class="add-card-btn small" bindtap="showAddR8CardDialog" data-type="treasure" wx:if="{{selectingFor}}">
+          <text class="add-card-icon">+</text>
+        </view>
+      </view>
+      <view class="card-grid" wx:if="{{r8CustomTreasureCards.length > 0}}">
+        <block wx:for="{{r8CustomTreasureCards}}" wx:key="index">
+          <view 
+            class="card-item {{selectingFor ? 'r8-card-selectable' : 'r8-card-dim'}}" 
+            bindtap="selectR8Card" 
+            data-name="{{item.name}}"
+          >
+            <text class="card-name">{{item.name}}</text>
+            <view class="delete-btn" catchtap="deleteR8CustomCard" data-index="{{index}}" data-type="treasure" wx:if="{{selectingFor}}">×</view>
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <view class="r8-card-section">
+      <view class="card-section-title">装备牌</view>
+      <view class="card-grid">
+        <block wx:for="{{r8EquipCards}}" wx:key="index">
+          <view 
+            class="card-item {{selectingFor ? 'r8-card-selectable' : 'r8-card-dim'}}" 
+            bindtap="selectR8Card" 
+            data-name="{{item.name}}"
+          >
+            <text class="card-name">{{item.name}}</text>
+          </view>
+        </block>
+        <view class="add-card-btn small" bindtap="showAddR8CardDialog" data-type="equip" wx:if="{{selectingFor}}">
+          <text class="add-card-icon">+</text>
+        </view>
+      </view>
+      <view class="card-grid" wx:if="{{r8CustomEquipCards.length > 0}}">
+        <block wx:for="{{r8CustomEquipCards}}" wx:key="index">
+          <view 
+            class="card-item {{selectingFor ? 'r8-card-selectable' : 'r8-card-dim'}}" 
+            bindtap="selectR8Card" 
+            data-name="{{item.name}}"
+          >
+            <text class="card-name">{{item.name}}</text>
+            <view class="delete-btn" catchtap="deleteR8CustomCard" data-index="{{index}}" data-type="equip" wx:if="{{selectingFor}}">×</view>
+          </view>
+        </block>
+      </view>
+    </view>
+  </view>
+
+  <!-- 角色8：添加自定义牌对话框 -->
+  <view class="dialog-mask {{showAddR8CardDialog ? 'dialog-show' : ''}}" wx:if="{{showAddR8CardDialog}}" catchtouchmove="true"></view>
+  <view class="dialog-box {{showAddR8CardDialog ? 'dialog-show' : ''}}" wx:if="{{showAddR8CardDialog}}">
+    <view class="dialog-title">添加计划外牌名</view>
+    <input 
+      class="dialog-input" 
+      placeholder="请输入牌名" 
+      value="{{newR8CardName}}" 
+      bindinput="inputR8CardName"
+      focus="{{showAddR8CardDialog}}"
+      cursor-spacing="120"
+    />
+    <view class="dialog-buttons">
+      <view class="dialog-btn cancel" bindtap="hideAddR8CardDialog">取消</view>
+      <view class="dialog-btn confirm" bindtap="confirmAddR8Card">确认</view>
+    </view>
+  </view>
+
+  <!-- 角色9：邹印 - 和来&矫势 -->
+  <view class="grid-section" wx:if="{{type === 'role9'}}">
+    <!-- 一号区域：九宫格 -->
+    <view class="grid-area">
+      <view class="grid-tip">直到你下回合开始前，你与高亮号位角色互相指定目标时，目标角色摸一张牌。</view>
+      <view class="grid-container">
+        <block wx:for="{{gridHighlights}}" wx:key="index">
+          <view 
+            class="grid-cell {{item ? 'grid-cell-active' : ''}}" 
+            bindtap="toggleGridCell"
+            data-index="{{index}}"
+          >
+            <text class="grid-cell-number">{{index + 1}}</text>
+          </view>
+        </block>
+      </view>
+      <view class="grid-reset-btn" bindtap="resetGrid">
+        <text>刷新</text>
+      </view>
+    </view>
+    <!-- 二号区域：蓄力点 -->
+    <view class="r9-charge-area">
+      <view class="r9-charge-label">蓄力点</view>
+      <view class="r9-charge-controls">
+        <view 
+          class="charge-btn charge-btn-minus {{r9ChargePoints <= 1 ? 'charge-btn-disabled' : ''}}" 
+          bindtap="decreaseR9Charge"
+        >
+          <text class="charge-btn-icon">−</text>
+        </view>
+        <view class="charge-value-wrapper">
+          <text class="charge-value r9-charge-value">{{r9ChargePoints}}</text>
+        </view>
+        <view 
+          class="charge-btn charge-btn-plus {{r9ChargePoints >= 3 ? 'charge-btn-disabled' : ''}}" 
+          bindtap="increaseR9Charge"
+        >
+          <text class="charge-btn-icon">+</text>
+        </view>
+      </view>
+      <view class="charge-range">1 ~ 3</view>
     </view>
   </view>
 </view>

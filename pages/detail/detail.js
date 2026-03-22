@@ -33,7 +33,29 @@ Page({
     newCardName: '',
     addCardType: '',
     // 角色5：王知翰 - 蓄力点
-    chargePoints: 0
+    chargePoints: 0,
+    // 角色6：黄奕龙 - 锻标记
+    forgeCount: 0,
+    // 角色7：西西弗胶 - 胶石
+    mergeItems: [],
+    mergeConfirmEnabled: false,
+    refreshConfirming: false,
+    // 角色8：闫方正&文晓帅 - 皇战
+    kingCard: '',
+    smallKingCard: '',
+    selectingFor: '',  // 'king' | 'smallKing' | ''
+    r8BasicCards: [],
+    r8TreasureCards: [],
+    r8EquipCards: [],
+    r8CustomBasicCards: [],
+    r8CustomTreasureCards: [],
+    r8CustomEquipCards: [],
+    showAddR8CardDialog: false,
+    newR8CardName: '',
+    addR8CardType: '',
+    // 角色9：邹印 - 九宫格&蓄力点
+    gridHighlights: [false, false, false, false, false, false, false, false, false],
+    r9ChargePoints: 1
   },
 
   onLoad(options) {
@@ -54,6 +76,14 @@ Page({
       this.initRole4Data();
     } else if (type === 'role5') {
       this.initRole5Data();
+    } else if (type === 'role6') {
+      this.initRole6Data();
+    } else if (type === 'role7') {
+      this.initRole7Data();
+    } else if (type === 'role8') {
+      this.initRole8Data();
+    } else if (type === 'role9') {
+      this.initRole9Data();
     }
   },
 
@@ -706,6 +736,427 @@ Page({
       const chargePoints = this.data.chargePoints - 1;
       this.setData({ chargePoints });
       wx.setStorageSync('role5ChargePoints', chargePoints);
+    } else {
+      wx.showToast({ title: '已达最小值', icon: 'none' });
+    }
+  },
+
+  // ========== 角色6：黄奕龙 - 摔打（锻标记） ==========
+  initRole6Data() {
+    let forgeCount = wx.getStorageSync('role6ForgeCount');
+    if (forgeCount === null || forgeCount === undefined || typeof forgeCount !== 'number' || forgeCount < 0) {
+      forgeCount = 0;
+      wx.setStorageSync('role6ForgeCount', forgeCount);
+    }
+    this.setData({
+      title: '耐摔疤龙',
+      skillName: '摔打',
+      color: '#e74c3c',
+      bgGradient: 'linear-gradient(135deg, #3a1a1a 0%, #1a2e1a 100%)',
+      icon: '🔨',
+      storageKey: 'role6Data',
+      forgeCount: forgeCount
+    });
+  },
+
+  // 增加锻标记
+  increaseForge() {
+    const forgeCount = this.data.forgeCount + 1;
+    this.setData({ forgeCount });
+    wx.setStorageSync('role6ForgeCount', forgeCount);
+  },
+
+  // 减少锻标记
+  decreaseForge() {
+    if (this.data.forgeCount > 0) {
+      const forgeCount = this.data.forgeCount - 1;
+      this.setData({ forgeCount });
+      wx.setStorageSync('role6ForgeCount', forgeCount);
+    } else {
+      wx.showToast({ title: '已达最小值', icon: 'none' });
+    }
+  },
+
+  // ========== 角色7：西西弗胶 - 胶石 ==========
+  initRole7Data() {
+    const defaultItems = [
+      { id: 1, content: '失去1点体力', isRed: true },
+      { id: 2, content: '摸一张牌', isRed: false },
+      { id: 3, content: '使用一张拼点牌', isRed: false },
+      { id: 4, content: '本回合调换两个主要阶段', isRed: false }
+    ];
+
+    let savedItems = wx.getStorageSync('role7MergeItems');
+    if (!savedItems) {
+      savedItems = defaultItems;
+      wx.setStorageSync('role7MergeItems', savedItems);
+    }
+    // 恢复isRed状态
+    savedItems.forEach(item => {
+      if (item.isFirst) item.isRed = true;
+    });
+
+    this.setData({
+      title: '胶始胶终',
+      skillName: '胶石',
+      color: '#f39c12',
+      bgGradient: 'linear-gradient(135deg, #3a2e1a 0%, #1f1a0d 100%)',
+      icon: '💎',
+      storageKey: 'role7Data',
+      mergeItems: savedItems,
+      mergeConfirmEnabled: false,
+      refreshConfirming: false
+    });
+  },
+
+  // 选中胶石项
+  selectMergeItem(e) {
+    const { index } = e.currentTarget.dataset;
+    const mergeItems = this.data.mergeItems;
+    if (mergeItems.length <= 1) return;
+
+    const selectedItem = mergeItems[index];
+    const isFirstItem = mergeItems[0].isRed || mergeItems[0].isFirst;
+
+    if (isFirstItem && mergeItems[0] === selectedItem) {
+      // 点击首项 -> 切换选中状态
+      selectedItem.selected = !selectedItem.selected;
+      if (!selectedItem.selected) {
+        // 取消首项时，同时取消其他选中
+        mergeItems.forEach(item => {
+          if (item !== selectedItem) item.selected = false;
+        });
+      }
+    } else {
+      // 非首项 -> 必须首项已选中才能选
+      const firstSelected = mergeItems[0].selected;
+      if (firstSelected) {
+        // 切换此项选中
+        selectedItem.selected = !selectedItem.selected;
+        // 只允许选一个非首项
+        if (selectedItem.selected) {
+          mergeItems.forEach(item => {
+            if (item !== selectedItem && item !== mergeItems[0]) item.selected = false;
+          });
+        }
+      } else {
+        wx.showToast({ title: '请先选择首项', icon: 'none' });
+        return;
+      }
+    }
+
+    // 检查确认按钮是否可用：首项+1个其他项被选中
+    const selectedCount = mergeItems.filter(item => item.selected).length;
+    const hasFirst = mergeItems[0].selected;
+    const hasOther = selectedCount >= 2;
+    const mergeConfirmEnabled = hasFirst && hasOther;
+
+    this.setData({ mergeItems: [...mergeItems], mergeConfirmEnabled });
+  },
+
+  // 确认合并
+  confirmMerge() {
+    const mergeItems = this.data.mergeItems;
+    if (!this.data.mergeConfirmEnabled) return;
+
+    const firstItem = mergeItems[0];
+    const otherItem = mergeItems.find(item => item.selected && item !== firstItem);
+    if (!otherItem) return;
+
+    // 合并：首项吸收被选项，移除被选项
+    const newContent = firstItem.content + ' + ' + otherItem.content;
+    firstItem.content = newContent;
+    // 递增红色深度
+    if (!firstItem.mergeDepth) firstItem.mergeDepth = 1;
+    else firstItem.mergeDepth++;
+
+    const newItems = mergeItems.filter(item => item !== otherItem);
+    // 清除所有选中状态
+    newItems.forEach(item => item.selected = false);
+    // 重新标记首项为红色
+    newItems[0].isRed = true;
+    newItems[0].isFirst = true;
+
+    this.setData({
+      mergeItems: newItems,
+      mergeConfirmEnabled: false,
+      refreshConfirming: false
+    });
+    wx.setStorageSync('role7MergeItems', newItems);
+  },
+
+  // 请求刷新（第一次点击）
+  requestRefresh() {
+    if (this.data.mergeItems.length >= 4) return;
+    this.setData({ refreshConfirming: true });
+  },
+
+  // 取消刷新
+  cancelRefresh() {
+    this.setData({ refreshConfirming: false });
+  },
+
+  // 确认刷新
+  confirmRefresh() {
+    const defaultItems = [
+      { id: 1, content: '失去1点体力', isRed: true, isFirst: true },
+      { id: 2, content: '摸一张牌', isRed: false },
+      { id: 3, content: '使用一张拼点牌', isRed: false },
+      { id: 4, content: '本回合调换两个主要阶段', isRed: false }
+    ];
+    this.setData({
+      mergeItems: defaultItems,
+      mergeConfirmEnabled: false,
+      refreshConfirming: false
+    });
+    wx.setStorageSync('role7MergeItems', defaultItems);
+  },
+
+  // ========== 角色8：闫方正&文晓帅 - 皇战 ==========
+  initRole8Data() {
+    const basicCards = ['杀', '闪', '桃', '酒'];
+    const treasureCards = ['无中生有', '顺手牵羊', '过河拆桥', '铁索连环', '火攻', '南蛮入侵', '决斗', '借刀杀人', '五谷丰登', '桃园结义', '万箭齐发', '无懈可击', '乐不思蜀', '兵粮寸断', '闪电'];
+    const equipCards = ['诸葛连弩', '雌雄双股剑', '青釭剑', '青龙偃月刀', '丈八蛇矛', '方天画戟', '麒麟弓', '贯石斧', '古锭刀', '朱雀羽扇', '寒冰剑', '八卦阵', '藤甲', '白银狮子', '仁王盾', '的卢', '绝影', '爪黄飞电', '骅骝', '赤兔', '大宛', '紫骍', '木牛流马'];
+
+    let savedBasic = wx.getStorageSync('role8BasicCards');
+    if (!savedBasic) {
+      savedBasic = basicCards.map(card => ({ name: card }));
+      wx.setStorageSync('role8BasicCards', savedBasic);
+    }
+    let savedTreasure = wx.getStorageSync('role8TreasureCards');
+    if (!savedTreasure) {
+      savedTreasure = treasureCards.map(card => ({ name: card }));
+      wx.setStorageSync('role8TreasureCards', savedTreasure);
+    }
+    let savedEquip = wx.getStorageSync('role8EquipCards');
+    if (!savedEquip) {
+      savedEquip = equipCards.map(card => ({ name: card }));
+      wx.setStorageSync('role8EquipCards', savedEquip);
+    }
+
+    let savedKingCard = wx.getStorageSync('role8KingCard') || '';
+    let savedSmallKingCard = wx.getStorageSync('role8SmallKingCard') || '';
+
+    let customBasic = wx.getStorageSync('role8CustomBasicCards') || [];
+    let customTreasure = wx.getStorageSync('role8CustomTreasureCards') || [];
+    let customEquip = wx.getStorageSync('role8CustomEquipCards') || [];
+
+    this.setData({
+      title: '胶尅',
+      skillName: '皇战',
+      color: '#95a5a6',
+      bgGradient: 'linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%)',
+      icon: '👑',
+      storageKey: 'role8Data',
+      kingCard: savedKingCard,
+      smallKingCard: savedSmallKingCard,
+      selectingFor: '',
+      r8BasicCards: savedBasic,
+      r8TreasureCards: savedTreasure,
+      r8EquipCards: savedEquip,
+      r8CustomBasicCards: customBasic,
+      r8CustomTreasureCards: customTreasure,
+      r8CustomEquipCards: customEquip
+    });
+  },
+
+  // 开始选择大王牌名
+  startSelectKing() {
+    this.setData({ selectingFor: 'king' });
+  },
+
+  // 开始选择小王牌名
+  startSelectSmallKing() {
+    this.setData({ selectingFor: 'smallKing' });
+  },
+
+  // 取消选择
+  cancelSelectR8() {
+    this.setData({ selectingFor: '' });
+  },
+
+  // 选择牌名（从牌库中选）
+  selectR8Card(e) {
+    const { name } = e.currentTarget.dataset;
+    const selectingFor = this.data.selectingFor;
+    if (!selectingFor) return;
+
+    if (selectingFor === 'king') {
+      this.setData({ kingCard: name, selectingFor: '' });
+      wx.setStorageSync('role8KingCard', name);
+    } else if (selectingFor === 'smallKing') {
+      this.setData({ smallKingCard: name, selectingFor: '' });
+      wx.setStorageSync('role8SmallKingCard', name);
+    }
+  },
+
+  // 移除大王牌名
+  removeKingCard() {
+    this.setData({ kingCard: '' });
+    wx.removeStorageSync('role8KingCard');
+  },
+
+  // 移除小王牌名
+  removeSmallKingCard() {
+    this.setData({ smallKingCard: '' });
+    wx.removeStorageSync('role8SmallKingCard');
+  },
+
+  // 显示添加自定义牌对话框
+  showAddR8CardDialog(e) {
+    const { type } = e.currentTarget.dataset;
+    this.setData({
+      showAddR8CardDialog: true,
+      newR8CardName: '',
+      addR8CardType: type
+    });
+  },
+
+  hideAddR8CardDialog() {
+    this.setData({
+      showAddR8CardDialog: false,
+      newR8CardName: '',
+      addR8CardType: ''
+    });
+  },
+
+  inputR8CardName(e) {
+    this.setData({ newR8CardName: e.detail.value });
+  },
+
+  confirmAddR8Card() {
+    const name = this.data.newR8CardName.trim();
+    if (!name) {
+      wx.showToast({ title: '请输入牌名', icon: 'none' });
+      return;
+    }
+    const type = this.data.addR8CardType;
+    const selectingFor = this.data.selectingFor;
+
+    if (type === 'basic') {
+      let cards = this.data.r8CustomBasicCards;
+      if (cards.some(c => c.name === name)) {
+        wx.showToast({ title: '牌名已存在', icon: 'none' });
+        return;
+      }
+      cards.push({ name });
+      this.setData({ r8CustomBasicCards: cards });
+      wx.setStorageSync('role8CustomBasicCards', cards);
+    } else if (type === 'treasure') {
+      let cards = this.data.r8CustomTreasureCards;
+      if (cards.some(c => c.name === name)) {
+        wx.showToast({ title: '牌名已存在', icon: 'none' });
+        return;
+      }
+      cards.push({ name });
+      this.setData({ r8CustomTreasureCards: cards });
+      wx.setStorageSync('role8CustomTreasureCards', cards);
+    } else if (type === 'equip') {
+      let cards = this.data.r8CustomEquipCards;
+      if (cards.some(c => c.name === name)) {
+        wx.showToast({ title: '牌名已存在', icon: 'none' });
+        return;
+      }
+      cards.push({ name });
+      this.setData({ r8CustomEquipCards: cards });
+      wx.setStorageSync('role8CustomEquipCards', cards);
+    }
+
+    // 如果正在选择中，自动选中新牌名
+    if (selectingFor === 'king') {
+      this.setData({ kingCard: name, selectingFor: '' });
+      wx.setStorageSync('role8KingCard', name);
+    } else if (selectingFor === 'smallKing') {
+      this.setData({ smallKingCard: name, selectingFor: '' });
+      wx.setStorageSync('role8SmallKingCard', name);
+    }
+
+    this.setData({
+      showAddR8CardDialog: false,
+      newR8CardName: ''
+    });
+  },
+
+  // 删除自定义牌
+  deleteR8CustomCard(e) {
+    const { index, type } = e.currentTarget.dataset;
+    if (type === 'basic') {
+      let cards = this.data.r8CustomBasicCards;
+      cards.splice(index, 1);
+      this.setData({ r8CustomBasicCards: cards });
+      wx.setStorageSync('role8CustomBasicCards', cards);
+    } else if (type === 'treasure') {
+      let cards = this.data.r8CustomTreasureCards;
+      cards.splice(index, 1);
+      this.setData({ r8CustomTreasureCards: cards });
+      wx.setStorageSync('role8CustomTreasureCards', cards);
+    } else if (type === 'equip') {
+      let cards = this.data.r8CustomEquipCards;
+      cards.splice(index, 1);
+      this.setData({ r8CustomEquipCards: cards });
+      wx.setStorageSync('role8CustomEquipCards', cards);
+    }
+  },
+
+  // ========== 角色9：邹印 - 和来&矫势 ==========
+  initRole9Data() {
+    let savedGrid = wx.getStorageSync('role9GridHighlights');
+    if (!savedGrid) {
+      savedGrid = [false, false, false, false, false, false, false, false, false];
+      wx.setStorageSync('role9GridHighlights', savedGrid);
+    }
+
+    let savedCharge = wx.getStorageSync('role9ChargePoints');
+    if (savedCharge === null || savedCharge === undefined || typeof savedCharge !== 'number' || savedCharge < 1 || savedCharge > 3) {
+      savedCharge = 1;
+      wx.setStorageSync('role9ChargePoints', savedCharge);
+    }
+
+    this.setData({
+      title: '巾帼胶杰',
+      skillName: '和来&矫势',
+      color: '#dc143c',
+      bgGradient: 'linear-gradient(135deg, #3a1a22 0%, #1f0d12 100%)',
+      icon: '🌸',
+      storageKey: 'role9Data',
+      gridHighlights: savedGrid,
+      r9ChargePoints: savedCharge
+    });
+  },
+
+  // 切换九宫格高亮
+  toggleGridCell(e) {
+    const { index } = e.currentTarget.dataset;
+    const gridHighlights = this.data.gridHighlights;
+    gridHighlights[index] = !gridHighlights[index];
+    this.setData({ gridHighlights });
+    wx.setStorageSync('role9GridHighlights', gridHighlights);
+  },
+
+  // 重置九宫格
+  resetGrid() {
+    const gridHighlights = [false, false, false, false, false, false, false, false, false];
+    this.setData({ gridHighlights });
+    wx.setStorageSync('role9GridHighlights', gridHighlights);
+  },
+
+  // 增加角色9蓄力点
+  increaseR9Charge() {
+    if (this.data.r9ChargePoints < 3) {
+      const val = this.data.r9ChargePoints + 1;
+      this.setData({ r9ChargePoints: val });
+      wx.setStorageSync('role9ChargePoints', val);
+    } else {
+      wx.showToast({ title: '已达最大值', icon: 'none' });
+    }
+  },
+
+  // 减少角色9蓄力点
+  decreaseR9Charge() {
+    if (this.data.r9ChargePoints > 1) {
+      const val = this.data.r9ChargePoints - 1;
+      this.setData({ r9ChargePoints: val });
+      wx.setStorageSync('role9ChargePoints', val);
     } else {
       wx.showToast({ title: '已达最小值', icon: 'none' });
     }

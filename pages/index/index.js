@@ -42,6 +42,38 @@ Page({
         image: 'cloud://prod-4ggix83ac84d66af.7072-prod-4ggix83ac84d66af-1413711905/原音修士-王知翰.jpg',
         color: '#9932cc',
         bgGradient: 'linear-gradient(135deg, #2e1a3a 0%, #1f172d 100%)'
+      },
+      {
+        id: 'role6',
+        title: '耐摔疤龙',
+        subtitle: '黄奕龙',
+        image: '/images/耐摔疤龙-黄奕龙.png',
+        color: '#e74c3c',
+        bgGradient: 'linear-gradient(135deg, #3a1a1a 0%, #1a2e1a 100%)'
+      },
+      {
+        id: 'role7',
+        title: '胶始胶终',
+        subtitle: '西西弗胶',
+        image: '/images/胶始胶终-西西弗胶.png',
+        color: '#f39c12',
+        bgGradient: 'linear-gradient(135deg, #3a2e1a 0%, #1f1a0d 100%)'
+      },
+      {
+        id: 'role8',
+        title: '胶尅',
+        subtitle: '闫方正&文晓帅',
+        image: '/images/胶尅-闫方正&文晓帅.png',
+        color: '#95a5a6',
+        bgGradient: 'linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%)'
+      },
+      {
+        id: 'role9',
+        title: '巾帼胶杰',
+        subtitle: '邹印',
+        image: '/images/巾帼胶杰-邹印.png',
+        color: '#dc143c',
+        bgGradient: 'linear-gradient(135deg, #3a1a22 0%, #1f0d12 100%)'
       }
     ]
   },
