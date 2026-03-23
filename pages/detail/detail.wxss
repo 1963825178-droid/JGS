@@ -411,6 +411,7 @@
   flex-wrap: wrap;
   gap: 16rpx;
   margin-top: 20rpx;
+  justify-content: center;
 }
 
 .edible-grid-4 {
@@ -418,6 +419,7 @@
   flex-wrap: wrap;
   gap: 16rpx;
   margin-top: 20rpx;
+  justify-content: center;
 }
 
 .edible-grid-4 .edible-card {
@@ -464,6 +466,7 @@
   font-weight: 600;
   margin-top: 40rpx;
   margin-bottom: 10rpx;
+  text-align: center;
 }
 
 .delete-btn {
@@ -606,8 +609,8 @@
 }
 
 .charge-display {
-  background: rgba(153, 50, 204, 0.1);
-  border: 2rpx solid rgba(153, 50, 204, 0.3);
+  background: rgba(10, 36, 99, 0.15);
+  border: 2rpx solid rgba(10, 36, 99, 0.4);
   border-radius: 24rpx;
   padding: 40rpx 60rpx;
   display: flex;
@@ -683,7 +686,7 @@
 .charge-value {
   font-size: 56rpx;
   font-weight: 700;
-  background: linear-gradient(135deg, #ffffff 0%, #9932cc 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #0a2463 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;

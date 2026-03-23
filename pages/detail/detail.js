@@ -727,8 +727,8 @@ Page({
     this.setData({
       title: '原音修士',
       skillName: '恩衡',
-      color: '#9932cc',
-      bgGradient: 'linear-gradient(135deg, #2e1a3a 0%, #1f172d 100%)',
+      color: '#0a2463',
+      bgGradient: 'linear-gradient(135deg, #0d1b3e 0%, #060f20 100%)',
       icon: '🎹',
       storageKey: 'role5Data',
       chargePoints: chargePoints
