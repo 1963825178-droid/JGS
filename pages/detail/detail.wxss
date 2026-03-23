@@ -400,6 +400,116 @@
   white-space: nowrap;
 }
 
+/* ========== 角色2：王浩 - 骰子样式 ========== */
+.dice-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40rpx 30rpx 60rpx;
+}
+
+.dice-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16rpx;
+  transition: all 0.5s ease;
+}
+
+.dice-dim {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.dice-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.dice-face {
+  width: 140rpx;
+  height: 140rpx;
+  background: rgba(255, 149, 0, 0.1);
+  border: 3rpx solid rgba(255, 149, 0, 0.4);
+  border-radius: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.dice-active .dice-face {
+  box-shadow: 0 0 30rpx rgba(255, 149, 0, 0.3);
+  border-color: rgba(255, 149, 0, 0.7);
+}
+
+.dice-container:active .dice-face {
+  transform: scale(0.92);
+}
+
+.dice-rolling {
+  animation: dice-shake 0.15s infinite;
+}
+
+@keyframes dice-shake {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-15deg); }
+  75% { transform: rotate(15deg); }
+}
+
+.dice-value {
+  font-size: 64rpx;
+  font-weight: 700;
+  color: #ff9500;
+}
+
+.dice-label {
+  font-size: 24rpx;
+  color: #888;
+  letter-spacing: 2rpx;
+}
+
+.dice-active .dice-label {
+  color: #ff9500;
+}
+
+.dice-skill-box {
+  width: 100%;
+  margin-top: 30rpx;
+  background: rgba(255, 149, 0, 0.08);
+  border: 2rpx solid rgba(255, 149, 0, 0.3);
+  border-radius: 16rpx;
+  padding: 24rpx;
+  transition: all 0.4s ease;
+}
+
+.dice-skill-show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.dice-skill-hide {
+  opacity: 0;
+  transform: translateY(20rpx);
+  pointer-events: none;
+}
+
+.dice-skill-header {
+  margin-bottom: 16rpx;
+}
+
+.dice-skill-name {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #ff9500;
+}
+
+.dice-skill-text {
+  font-size: 26rpx;
+  color: #ccc;
+  line-height: 1.8;
+}
+
 /* ========== 角色3：程一帆 - 可食用牌样式 ========== */
 .edible-section {
   padding: 20rpx 30rpx 60rpx;

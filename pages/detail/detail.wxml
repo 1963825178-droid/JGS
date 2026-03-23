@@ -101,6 +101,26 @@
         <text class="cond-text">当你失去体力时，掷一次骰子，根据结果视为条件满足地发动一个专属技能池中的技能</text>
       </view>
     </view>
+
+    <!-- 角色2：骰子区域 -->
+    <view class="dice-area" wx:if="{{type === 'role2'}}">
+      <view class="dice-container {{diceActive ? 'dice-active' : 'dice-dim'}}" bindtap="rollDice">
+        <view class="dice-face {{diceRolling ? 'dice-rolling' : ''}}">
+          <text class="dice-value">{{diceResult || '🎲'}}</text>
+        </view>
+        <view class="dice-label">掷骰</view>
+      </view>
+
+      <!-- 技能展示框 -->
+      <view class="dice-skill-box {{showDiceResult ? 'dice-skill-show' : 'dice-skill-hide'}}" wx:if="{{diceSkill}}">
+        <view class="dice-skill-header">
+          <text class="dice-skill-name">【{{diceSkill.name}}】</text>
+        </view>
+        <view class="dice-skill-desc">
+          <text class="dice-skill-text">{{diceSkill.desc}}</text>
+        </view>
+      </view>
+    </view>
   </scroll-view>
 
   <!-- 角色2：体力失去警告提示 -->

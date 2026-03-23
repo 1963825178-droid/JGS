@@ -67,9 +67,12 @@ Page({
     customNormalTreasureCards: [],  // 自定义普通锦囊牌
     customBasicCardsR10: [],         // 自定义基本牌
     customDelayedTreasureCards: [],  // 自定义延时锦囊牌
-    showAddR10CardDialog: false,
-    newR10CardName: '',
-    addR10CardType: ''
+    // 角色2：王浩 - 骰子
+    diceActive: false,
+    diceRolling: false,
+    diceResult: 0,
+    diceSkill: null,
+    showDiceResult: false
   },
 
   onLoad(options) {
@@ -264,7 +267,73 @@ Page({
   // 计算数值为3的属性数量（用于角色2条件点亮）
   calculateMax3Count() {
     const max3Count = this.data.attributes.filter(attr => attr.value === 3).length;
-    this.setData({ max3Count });
+    const diceActive = max3Count >= 2;
+    this.setData({ max3Count, diceActive });
+    // 骰子熄灭时重置状态
+    if (!diceActive) {
+      this.setData({
+        diceResult: 0,
+        diceSkill: null,
+        showDiceResult: false
+      });
+    }
+  },
+
+  // 角色2：掷骰子
+  rollDice() {
+    if (!this.data.diceActive || this.data.diceRolling) return;
+    this.setData({ diceRolling: true, showDiceResult: false });
+
+    // 快速切换数字动画
+    let count = 0;
+    const total = 12;
+    const timer = setInterval(() => {
+      this.setData({ diceResult: Math.floor(Math.random() * 6) + 1 });
+      count++;
+      if (count >= total) {
+        clearInterval(timer);
+        // 最终结果
+        const finalResult = Math.floor(Math.random() * 6) + 1;
+        const skill = this.getDiceSkill(finalResult);
+        this.setData({
+          diceRolling: false,
+          diceResult: finalResult,
+          diceSkill: skill,
+          showDiceResult: true
+        });
+      }
+    }, 100);
+  },
+
+  // 角色2：根据骰面获取技能
+  getDiceSkill(point) {
+    const skillMap = {
+      1: {
+        name: '诈降',
+        desc: '当你因"胶打"弃牌后，你摸三张牌，然后若此时为你的出牌阶段内，则本回合你使用【杀】的次数上限+1、使用红色【杀】无距离限制且不能被抵消。'
+      },
+      2: {
+        name: '知略',
+        desc: '当你因"胶打"弃牌后，你本回合的手牌上限+1，且你选择一项：1.移动场上的一张牌；2.摸一张牌，并视为使用一张无距离限制且不计入次数的【杀】。'
+      },
+      3: {
+        name: '伪溃',
+        desc: '当你因"胶打"弃牌后，你选择一名有手牌的其他角色观看其手牌：若其手牌中有【闪】，则视为你对其使用【杀】，且本回合你计算与其的距离视为1；若其手牌中没有【闪】，你弃置其中一张牌。'
+      },
+      4: {
+        name: '战意',
+        desc: '当你因"胶打"弃牌后，你弃置一张牌，根据牌的类别获得以下效果直到出牌阶段结束：基本牌，你可以将一张基本牌当成任意基本牌使用，你使用的第一张基本牌造成的伤害量或回复量+1；锦囊牌，你摸三张牌且使用锦囊不能被【无懈可击】响应；装备牌，你使用【杀】指定唯一一名角色为目标后，该角色须弃置两张牌，然后你选择其中一张获得之。'
+      },
+      5: {
+        name: '椎锋',
+        desc: '当你因"胶打"弃牌后，你视为使用一张【决斗】，此【决斗】对你造成伤害时，防止之，然后此技能本阶段失效。'
+      },
+      6: {
+        name: '强袭',
+        desc: '当你因"胶打"弃牌后，你对你本回合未以此法选择过的一名其他角色造成1点伤害。'
+      }
+    };
+    return skillMap[point] || null;
   },
 
   // 返回主页
