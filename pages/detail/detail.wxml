@@ -95,10 +95,10 @@
     <!-- 角色2条件区域 -->
     <view class="cond-area" wx:if="{{type === 'role2'}}">
       <view class="cond-area-1 {{max3Count >= 1 ? 'cond-active' : ''}}">
-        <text class="cond-text">你发动本技能后失去1点体力，本技能失效直到你下回合结束</text>
+        <text class="cond-text">你因本技能弃牌时失去1点体力</text>
       </view>
       <view class="cond-area-2 {{max3Count >= 2 ? 'cond-active' : ''}}">
-        <text class="cond-text">当你失去体力时，掷一次骰子，根据结果视为条件满足地发动一个专属技能池中的技能</text>
+        <text class="cond-text">当你失去体力时，掷一次骰子，根据结果视为条件满足地发动一个专属技能池中的技能，然后<text class="cond-bold">胶打</text>失效直到你下回合结束</text>
       </view>
     </view>
 
@@ -125,7 +125,7 @@
 
   <!-- 角色2：体力失去警告提示 -->
   <view class="warning-toast {{showWarning ? 'warning-show' : ''}}" wx:if="{{type === 'role2'}}">
-    <text class="warning-text">本次发动本技能后你须失去1点体力</text>
+    <text class="warning-text">你下次因此弃牌时须失去1点体力</text>
   </view>
 
   <!-- 角色3：程一帆 - 可食用牌 -->

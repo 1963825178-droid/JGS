@@ -311,6 +311,11 @@
   text-shadow: 0 0 10rpx var(--theme-color);
 }
 
+.cond-bold {
+  font-weight: 700;
+  color: #ff9500;
+}
+
 /* 装备栏区域 */
 .equip-section {
   padding: 0 20rpx 10rpx;
