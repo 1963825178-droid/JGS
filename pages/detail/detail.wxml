@@ -17,12 +17,13 @@
     <view class="nav-placeholder"></view>
   </view>
 
-  <!-- 技能名称和范围说明（role3/4/5 使用流式布局） -->
-  <view class="skill-header-flow" wx:if="{{type === 'role3' || type === 'role4' || type === 'role5' || type === 'role6' || type === 'role7' || type === 'role8' || type === 'role9' || type === 'role10'}}">
+  <!-- 技能名称和范围说明（role3~11 使用流式布局） -->
+  <view class="skill-header-flow" wx:if="{{type === 'role3' || type === 'role4' || type === 'role5' || type === 'role6' || type === 'role7' || type === 'role8' || type === 'role9' || type === 'role10' || type === 'role11'}}">
     <view class="skill-name">【{{skillName}}】</view>
     <view class="range-note" wx:if="{{type === 'role3'}}">可食用牌指的是牌面插画包含正常食材的牌</view>
     <view class="range-note" wx:if="{{type === 'role4'}}">调整手牌数后可点击记录；转化牌后点击已记录的牌名以移除</view>
     <view class="range-note" wx:if="{{type === 'role5'}}">当你展示手牌时，你获得1点蓄力点</view>
+    <view class="range-note" wx:if="{{type === 'role11'}}">点击点数以点亮，点亮后下方展示对应技能</view>
   </view>
 
   <!-- 角色1：装备栏废除区域 -->
@@ -715,6 +716,42 @@
     <view class="dialog-buttons">
       <view class="dialog-btn cancel" bindtap="hideAddR10CardDialog">取消</view>
       <view class="dialog-btn confirm" bindtap="confirmAddR10Card">确认</view>
+    </view>
+  </view>
+
+  <!-- 角色11：诡变诗杰-王浩 - 胶诗 -->
+  <view class="r11-section" wx:if="{{type === 'role11'}}">
+    <!-- 点数点亮区域 -->
+    <view class="r11-points-area">
+      <block wx:for="{{r11Points}}" wx:key="value">
+        <view
+          class="r11-point {{item.active ? 'r11-point-active' : ''}}"
+          bindtap="toggleR11Point"
+          data-index="{{index}}"
+        >
+          <text class="r11-point-text">{{item.value}}</text>
+        </view>
+      </block>
+    </view>
+
+    <!-- 刷新按钮 -->
+    <view class="r11-refresh-btn" bindtap="resetR11">
+      <text>刷新</text>
+    </view>
+
+    <!-- 技能显示区域 -->
+    <view class="r11-skills-area" wx:if="{{r11ActiveSkills.length > 0}}">
+      <block wx:for="{{r11ActiveSkills}}" wx:key="point">
+        <view class="r11-skill-card">
+          <view class="r11-skill-header">
+            <view class="r11-skill-point">{{item.point}}</view>
+            <view class="r11-skill-name">【{{item.name}}】</view>
+          </view>
+          <view class="r11-skill-desc">
+            <text>{{item.desc}}</text>
+          </view>
+        </view>
+      </block>
     </view>
   </view>
 </view>

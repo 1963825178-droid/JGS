@@ -82,6 +82,14 @@ Page({
         image: 'cloud://prod-4ggix83ac84d66af.7072-prod-4ggix83ac84d66af-1413711905/胶吴太祖-贾士杰.jpg',
         color: '#008000',
         bgGradient: 'linear-gradient(135deg, #0a2a0a 0%, #001a00 100%)'
+      },
+      {
+        id: 'role11',
+        title: '诡变诗杰',
+        subtitle: '王浩',
+        image: '/images/诡变诗杰-王浩.png',
+        color: '#8b5cf6',
+        bgGradient: 'linear-gradient(135deg, #2a1a3a 0%, #1a0d2e 100%)'
       }
     ]
   },

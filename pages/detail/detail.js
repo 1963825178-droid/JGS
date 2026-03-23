@@ -72,7 +72,10 @@ Page({
     diceRolling: false,
     diceResult: 0,
     diceSkill: null,
-    showDiceResult: false
+    showDiceResult: false,
+    // 角色11：诡变诗杰-王浩 - 胶诗
+    r11Points: [],
+    r11ActiveSkills: []
   },
 
   onLoad(options) {
@@ -103,6 +106,8 @@ Page({
       this.initRole9Data();
     } else if (type === 'role10') {
       this.initRole10Data();
+    } else if (type === 'role11') {
+      this.initRole11Data();
     }
   },
 
@@ -1568,6 +1573,110 @@ Page({
     wx.setStorageSync('role10MainCard2', '杀');
     wx.setStorageSync('role10MainCard3', '闪电');
 
+    wx.showToast({ title: '已重置', icon: 'success' });
+  },
+
+  // ========== 角色11：诡变诗杰-王浩 - 胶诗 ==========
+  initRole11Data() {
+    const pointValues = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+    const r11Points = pointValues.map(v => ({ value: v, active: false }));
+
+    this.setData({
+      title: '诡变诗杰',
+      skillName: '胶诗',
+      color: '#8b5cf6',
+      bgGradient: 'linear-gradient(135deg, #2a1a3a 0%, #1a0d2e 100%)',
+      icon: '📜',
+      storageKey: 'role11Data',
+      r11Points,
+      r11ActiveSkills: []
+    });
+  },
+
+  // 技能库
+  getR11SkillMap() {
+    return {
+      'A': {
+        name: '涯角',
+        desc: '当你于回合外使用或打出手牌时，你可以展示牌堆顶的一张牌并交给一名角色。若此牌与你使用或打出的牌类别不同，你弃置一张牌。'
+      },
+      '2': {
+        name: '缓颊',
+        desc: '出牌阶段结束时，你可以与一名角色拼点，赢的角色可以使用其中一张拼点牌。若其未以此法造成伤害，则你获得另一张拼点牌，否则你失去一个技能。'
+      },
+      '3': {
+        name: '骄豪',
+        desc: '出牌阶段限一次，你可以与一名装备区里的牌数不大于你的角色拼点，然后你可以令拼点赢的角色获得拼点的牌或令其使用一张【杀】。'
+      },
+      '4': {
+        name: '严教',
+        desc: '出牌阶段限一次，你可以选择一名其他角色。从牌堆顶亮出四张牌，该角色将这些牌分成点数之和相等的两组，你与其各获得其中一组，然后将剩余未分组的牌置入弃牌堆。若未分组的牌数大于1，你本回合手牌上限-1。'
+      },
+      '5': {
+        name: '矫诏',
+        desc: '出牌阶段限一次，你可以展示一张手牌，然后令一名距离最近的其他角色声明一种基本牌的牌名，本回合你可以将此牌当声明的牌使用（不能指定自己为目标）。'
+      },
+      '6': {
+        name: '椒遇',
+        desc: '锁定技，回合结束时，你进行X次判定（X为你装备区内牌数），然后声明一种颜色并获得此颜色的判定牌，执行一个仅能使用此颜色牌的出牌阶段。'
+      },
+      '7': {
+        name: '狡威',
+        desc: '锁定技，你的黑色牌不计入手牌上限；若你的手牌数大于体力值，你对体力值不大于你的角色使用黑色牌无距离限制且其不能响应。'
+      },
+      '8': {
+        name: '骄恣',
+        desc: '锁定技，当你造成或受到伤害时，若你的手牌数是全场唯一最多，此伤害+1。'
+      },
+      '9': {
+        name: '骄妄',
+        desc: '锁定技，每轮结束时，若本轮没有角色死亡，你失去1点体力，对所有其他角色各造成1点火焰伤害，然后这些角色可以交给你一张牌并回复1点体力。'
+      },
+      '10': {
+        name: '骄矜',
+        desc: '当你受到男性角色造成的伤害时，你可以弃置一张装备牌，令此伤害-1。'
+      },
+      'J': {
+        name: '护驾',
+        desc: '主公技，当你需要使用或打出【闪】时，你可以令其他魏势力角色选择是否替你使用或打出【闪】（视为由你使用或打出）。'
+      },
+      'Q': {
+        name: '迎驾',
+        desc: '限定技，一名角色的回合结束时，若你于本回合内使用过至少两张同名锦囊牌，你可以弃置一张手牌，然后令一名角色获得一个额外的回合。此额外回合开始时，其摸两张牌。'
+      },
+      'K': {
+        name: '缮甲',
+        desc: '出牌阶段开始时，你可以摸三张牌，然后弃置三张牌（本局游戏你每失去过一张装备牌，便少弃置一张），若你未以此法弃置基本牌或锦囊牌，可视为使用一张无距离限制且不计入次数限制的【杀】。'
+      }
+    };
+  },
+
+  // 切换点数
+  toggleR11Point(e) {
+    const { index } = e.currentTarget.dataset;
+    const r11Points = this.data.r11Points;
+    r11Points[index].active = !r11Points[index].active;
+    this.updateR11Skills(r11Points);
+  },
+
+  // 更新已激活的技能列表
+  updateR11Skills(r11Points) {
+    const skillMap = this.getR11SkillMap();
+    const activeSkills = r11Points
+      .filter(p => p.active)
+      .map(p => {
+        const skill = skillMap[p.value];
+        return skill ? { point: p.value, name: skill.name, desc: skill.desc } : null;
+      })
+      .filter(Boolean);
+    this.setData({ r11Points, r11ActiveSkills: activeSkills });
+  },
+
+  // 刷新重置
+  resetR11() {
+    const pointValues = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+    const r11Points = pointValues.map(v => ({ value: v, active: false }));
+    this.setData({ r11Points, r11ActiveSkills: [] });
     wx.showToast({ title: '已重置', icon: 'success' });
   }
 });
