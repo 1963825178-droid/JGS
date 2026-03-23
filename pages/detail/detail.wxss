@@ -1255,3 +1255,85 @@
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
+
+/* ========== 角色10：贾士杰 - 胶始&乱胶 ========== */
+.role10-section {
+  padding: 20rpx;
+}
+
+.role10-main-sentence {
+  background: linear-gradient(135deg, rgba(0, 128, 0, 0.15) 0%, rgba(0, 60, 0, 0.25) 100%);
+  border: 2rpx solid rgba(0, 128, 0, 0.5);
+  border-radius: 16rpx;
+  padding: 24rpx 40rpx;
+  margin: 0 40rpx 16rpx;
+}
+
+.role10-refresh-btn {
+  display: block;
+  background: linear-gradient(135deg, #006400 0%, #004d00 100%);
+  border: 2rpx solid #008000;
+  border-radius: 8rpx;
+  padding: 12rpx 32rpx;
+  font-size: 24rpx;
+  color: #fff;
+  margin: 0 auto 24rpx;
+  text-align: center;
+  width: fit-content;
+}
+
+.role10-tip {
+  font-size: 22rpx;
+  color: #a0a0a0;
+  margin-bottom: 16rpx;
+}
+
+.role10-sentence {
+  font-size: 28rpx;
+  color: #e0e0e0;
+  line-height: 1.8;
+  word-wrap: break-word;
+}
+
+.role10-card-link {
+  color: #00ff66;
+  font-weight: 600;
+  padding: 4rpx 8rpx;
+  border-radius: 4rpx;
+  transition: all 0.3s ease;
+}
+
+.role10-card-link.role10-card-active {
+  background: rgba(0, 255, 102, 0.25);
+  box-shadow: 0 0 12rpx rgba(0, 255, 102, 0.6);
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+.role10-card-area {
+  margin-top: 20rpx;
+  padding-left: 40rpx;
+  padding-right: 40rpx;
+}
+
+.role10-card-item {
+  opacity: 0.5;
+  transition: all 0.3s ease;
+}
+
+.role10-card-item.role10-card-highlight {
+  opacity: 1;
+  box-shadow: 0 0 16rpx rgba(255, 215, 0, 0.6);
+  border-color: #ffd700;
+  background: rgba(255, 215, 0, 0.15);
+  transform: scale(1.05);
+}
+

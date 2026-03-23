@@ -18,7 +18,7 @@
   </view>
 
   <!-- 技能名称和范围说明（role3/4/5 使用流式布局） -->
-  <view class="skill-header-flow" wx:if="{{type === 'role3' || type === 'role4' || type === 'role5' || type === 'role6' || type === 'role7' || type === 'role8' || type === 'role9'}}">
+  <view class="skill-header-flow" wx:if="{{type === 'role3' || type === 'role4' || type === 'role5' || type === 'role6' || type === 'role7' || type === 'role8' || type === 'role9' || type === 'role10'}}">
     <view class="skill-name">【{{skillName}}】</view>
     <view class="range-note" wx:if="{{type === 'role3'}}">可食用牌指的是牌面插画包含正常食材的牌</view>
     <view class="range-note" wx:if="{{type === 'role4'}}">调整手牌数后可点击记录；转化牌后点击已记录的牌名以移除</view>
@@ -558,6 +558,143 @@
         </view>
       </view>
       <view class="charge-range">1 ~ 3</view>
+    </view>
+  </view>
+
+  <!-- 角色10：贾士杰 - 胶始&乱胶 -->
+  <view class="role10-section" wx:if="{{type === 'role10'}}">
+    <!-- 主要交互句区域 -->
+    <view class="role10-main-sentence">
+      <view class="role10-tip">发动限定技"乱胶"后，点击描述中的牌名来更换新的牌名</view>
+      <view class="role10-sentence">
+        你可以将任意张基本牌当
+        <text class="role10-card-link {{selectingCard === 'card1' ? 'role10-card-active' : ''}}" bindtap="onMainCardClick" data-cardtype="card1">【{{mainCard1}}】</text>
+        /
+        <text class="role10-card-link {{selectingCard === 'card2' ? 'role10-card-active' : ''}}" bindtap="onMainCardClick" data-cardtype="card2">雷【{{mainCard2}}】</text>
+        使用，然后你进行一次
+        <text class="role10-card-link {{selectingCard === 'card3' ? 'role10-card-active' : ''}}" bindtap="onMainCardClick" data-cardtype="card3">【{{mainCard3}}】</text>
+        判定。
+      </view>
+    </view>
+    <view class="role10-refresh-btn" bindtap="resetMainCards">
+      <text>刷新</text>
+    </view>
+
+    <!-- 牌名列表区域 -->
+    <view class="role10-card-area">
+      <!-- 普通锦囊牌 -->
+      <view class="card-section">
+        <view class="card-section-title">普通锦囊牌</view>
+        <view class="card-grid">
+          <block wx:for="{{normalTreasureCards}}" wx:key="index">
+            <view 
+              class="card-item role10-card-item {{item.highlight ? 'role10-card-highlight' : ''}}" 
+              bindtap="selectNormalTreasureCard" 
+              data-index="{{index}}"
+            >
+              <text class="card-name">{{item.name}}</text>
+            </view>
+          </block>
+          <view class="add-card-btn small" bindtap="showAddR10CardDialog" data-type="normalTreasure">
+            <text class="add-card-icon">+</text>
+          </view>
+        </view>
+        <!-- 自定义普通锦囊牌 -->
+        <view class="card-grid" wx:if="{{customNormalTreasureCards.length > 0}}">
+          <block wx:for="{{customNormalTreasureCards}}" wx:key="index">
+            <view 
+              class="card-item role10-card-item {{item.highlight ? 'role10-card-highlight' : ''}}" 
+              bindtap="selectCustomNormalTreasureCard" 
+              data-index="{{index}}"
+            >
+              <text class="card-name">{{item.name}}</text>
+              <view class="delete-btn" catchtap="deleteCustomR10Card" data-index="{{index}}" data-type="normalTreasure">×</view>
+            </view>
+          </block>
+        </view>
+      </view>
+
+      <!-- 基本牌 -->
+      <view class="card-section">
+        <view class="card-section-title">基本牌</view>
+        <view class="card-grid">
+          <block wx:for="{{basicCards}}" wx:key="index">
+            <view 
+              class="card-item role10-card-item {{item.highlight ? 'role10-card-highlight' : ''}}" 
+              bindtap="selectBasicCard" 
+              data-index="{{index}}"
+            >
+              <text class="card-name">{{item.name}}</text>
+            </view>
+          </block>
+          <view class="add-card-btn small" bindtap="showAddR10CardDialog" data-type="basic">
+            <text class="add-card-icon">+</text>
+          </view>
+        </view>
+        <!-- 自定义基本牌 -->
+        <view class="card-grid" wx:if="{{customBasicCardsR10.length > 0}}">
+          <block wx:for="{{customBasicCardsR10}}" wx:key="index">
+            <view 
+              class="card-item role10-card-item {{item.highlight ? 'role10-card-highlight' : ''}}" 
+              bindtap="selectCustomBasicCardR10" 
+              data-index="{{index}}"
+            >
+              <text class="card-name">{{item.name}}</text>
+              <view class="delete-btn" catchtap="deleteCustomR10Card" data-index="{{index}}" data-type="basic">×</view>
+            </view>
+          </block>
+        </view>
+      </view>
+
+      <!-- 延时锦囊牌 -->
+      <view class="card-section">
+        <view class="card-section-title">延时锦囊牌</view>
+        <view class="card-grid">
+          <block wx:for="{{delayedTreasureCards}}" wx:key="index">
+            <view 
+              class="card-item role10-card-item {{item.highlight ? 'role10-card-highlight' : ''}}" 
+              bindtap="selectDelayedTreasureCard" 
+              data-index="{{index}}"
+            >
+              <text class="card-name">{{item.name}}</text>
+            </view>
+          </block>
+          <view class="add-card-btn small" bindtap="showAddR10CardDialog" data-type="delayedTreasure">
+            <text class="add-card-icon">+</text>
+          </view>
+        </view>
+        <!-- 自定义延时锦囊牌 -->
+        <view class="card-grid" wx:if="{{customDelayedTreasureCards.length > 0}}">
+          <block wx:for="{{customDelayedTreasureCards}}" wx:key="index">
+            <view 
+              class="card-item role10-card-item {{item.highlight ? 'role10-card-highlight' : ''}}" 
+              bindtap="selectCustomDelayedTreasureCard" 
+              data-index="{{index}}"
+            >
+              <text class="card-name">{{item.name}}</text>
+              <view class="delete-btn" catchtap="deleteCustomR10Card" data-index="{{index}}" data-type="delayedTreasure">×</view>
+            </view>
+          </block>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 添加自定义牌名对话框 -->
+  <view class="dialog-mask {{showAddR10CardDialog ? 'dialog-show' : ''}}" wx:if="{{showAddR10CardDialog}}" catchtouchmove="true"></view>
+  <view class="dialog-box {{showAddR10CardDialog ? 'dialog-show' : ''}}" wx:if="{{showAddR10CardDialog}}">
+    <view class="dialog-title">添加计划外牌名</view>
+    <input 
+      class="dialog-input" 
+      placeholder="请输入牌名" 
+      value="{{newR10CardName}}" 
+      bindinput="inputR10CardName"
+      focus="{{showAddR10CardDialog}}"
+      cursor-spacing="120"
+    />
+    <view class="dialog-buttons">
+      <view class="dialog-btn cancel" bindtap="hideAddR10CardDialog">取消</view>
+      <view class="dialog-btn confirm" bindtap="confirmAddR10Card">确认</view>
     </view>
   </view>
 </view>

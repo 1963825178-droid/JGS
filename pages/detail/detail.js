@@ -55,7 +55,21 @@ Page({
     addR8CardType: '',
     // 角色9：邹印 - 九宫格&蓄力点
     gridHighlights: [false, false, false, false, false, false, false, false, false],
-    r9ChargePoints: 1
+    r9ChargePoints: 1,
+    // 角色10：贾士杰 - 胶始&乱胶
+    mainCard1: '铁索连环',  // 可被替换的牌名1
+    mainCard2: '杀',        // 可被替换的牌名2
+    mainCard3: '闪电',      // 可被替换的牌名3
+    selectingCard: '',     // 当前正在选择的牌位: 'card1' | 'card2' | 'card3' | ''
+    normalTreasureCards: [],    // 普通锦囊牌
+    basicCards: [],             // 基本牌
+    delayedTreasureCards: [],  // 延时锦囊牌
+    customNormalTreasureCards: [],  // 自定义普通锦囊牌
+    customBasicCardsR10: [],         // 自定义基本牌
+    customDelayedTreasureCards: [],  // 自定义延时锦囊牌
+    showAddR10CardDialog: false,
+    newR10CardName: '',
+    addR10CardType: ''
   },
 
   onLoad(options) {
@@ -84,6 +98,8 @@ Page({
       this.initRole8Data();
     } else if (type === 'role9') {
       this.initRole9Data();
+    } else if (type === 'role10') {
+      this.initRole10Data();
     }
   },
 
@@ -106,7 +122,7 @@ Page({
       skillName: '音盟',
       color: '#00ff88',
       bgGradient: 'linear-gradient(135deg, #1a3a2e 0%, #0d1f17 100%)',
-      icon: '⚔️',
+      icon: '🎮',
       storageKey: 'role1Data',
       attributes: [
         { key: 'actionCount', name: '出牌阶段可发动次数', value: data.actionCount, min: 1, max: 3, step: 1, color: '#ff6b6b', icon: '🎯' },
@@ -164,7 +180,7 @@ Page({
       skillName: '胶打',
       color: '#ff9500',
       bgGradient: 'linear-gradient(135deg, #3a2a1a 0%, #1f170d 100%)',
-      icon: '🛡️',
+      icon: '👑',
       storageKey: 'role2Data',
       attributes: [
         { key: 'drawCount', name: '令一名角色摸牌数', value: data.drawCount, min: 1, max: 3, step: 1, color: '#00ff88', icon: '📥' },
@@ -276,7 +292,7 @@ Page({
       skillName: '寻肴&巨贾',
       color: '#ff69b4',
       bgGradient: 'linear-gradient(135deg, #3a1a2e 0%, #2d1f17 100%)',
-      icon: '🍽️',
+      icon: '🍩',
       storageKey: 'role3Data',
       edibleCards: savedEdible,
       customEdibleCards: customCards
@@ -397,7 +413,7 @@ Page({
       skillName: '婴摄&赫责',
       color: '#00bfff',
       bgGradient: 'linear-gradient(135deg, #1a2a3a 0%, #0d1f2d 100%)',
-      icon: '📝',
+      icon: '🥟',
       storageKey: 'role4Data',
       basicCards: savedBasic,
       treasureCards: savedTreasure,
@@ -713,7 +729,7 @@ Page({
       skillName: '恩衡',
       color: '#9932cc',
       bgGradient: 'linear-gradient(135deg, #2e1a3a 0%, #1f172d 100%)',
-      icon: '⚡',
+      icon: '🎹',
       storageKey: 'role5Data',
       chargePoints: chargePoints
     });
@@ -753,7 +769,7 @@ Page({
       skillName: '摔打',
       color: '#e74c3c',
       bgGradient: 'linear-gradient(135deg, #3a1a1a 0%, #1a2e1a 100%)',
-      icon: '🔨',
+      icon: '💪',
       storageKey: 'role6Data',
       forgeCount: forgeCount
     });
@@ -801,7 +817,7 @@ Page({
       skillName: '胶石',
       color: '#f39c12',
       bgGradient: 'linear-gradient(135deg, #3a2e1a 0%, #1f1a0d 100%)',
-      icon: '💎',
+      icon: '🪨',
       storageKey: 'role7Data',
       mergeItems: savedItems,
       mergeConfirmEnabled: false,
@@ -946,7 +962,7 @@ Page({
       skillName: '皇战',
       color: '#95a5a6',
       bgGradient: 'linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%)',
-      icon: '👑',
+      icon: '🃏',
       storageKey: 'role8Data',
       kingCard: savedKingCard,
       smallKingCard: savedSmallKingCard,
@@ -1160,5 +1176,329 @@ Page({
     } else {
       wx.showToast({ title: '已达最小值', icon: 'none' });
     }
+  },
+
+  // ========== 角色10：贾士杰 - 胶始&乱胶 ==========
+  initRole10Data() {
+    // 普通锦囊牌
+    const normalTreasureCardsList = ['无中生有', '顺手牵羊', '过河拆桥', '铁索连环', '火攻', '南蛮入侵', '决斗', '借刀杀人', '五谷丰登', '桃园结义', '万箭齐发', '无懈可击'];
+    // 基本牌
+    const basicCardsList = ['杀', '闪', '桃', '酒'];
+    // 延时锦囊牌
+    const delayedTreasureCardsList = ['乐不思蜀', '兵粮寸断', '闪电'];
+
+    // 加载保存的状态
+    let savedCard1 = wx.getStorageSync('role10MainCard1');
+    let savedCard2 = wx.getStorageSync('role10MainCard2');
+    let savedCard3 = wx.getStorageSync('role10MainCard3');
+
+    let savedNormalTreasure = wx.getStorageSync('role10NormalTreasureCards');
+    if (!savedNormalTreasure) {
+      savedNormalTreasure = normalTreasureCardsList.map(card => ({ name: card, selected: false }));
+      wx.setStorageSync('role10NormalTreasureCards', savedNormalTreasure);
+    }
+
+    let savedBasic = wx.getStorageSync('role10BasicCards');
+    if (!savedBasic) {
+      savedBasic = basicCardsList.map(card => ({ name: card, selected: false }));
+      wx.setStorageSync('role10BasicCards', savedBasic);
+    }
+
+    let savedDelayedTreasure = wx.getStorageSync('role10DelayedTreasureCards');
+    if (!savedDelayedTreasure) {
+      savedDelayedTreasure = delayedTreasureCardsList.map(card => ({ name: card, selected: false }));
+      wx.setStorageSync('role10DelayedTreasureCards', savedDelayedTreasure);
+    }
+
+    let customNormal = wx.getStorageSync('role10CustomNormalTreasureCards') || [];
+    let customBasic = wx.getStorageSync('role10CustomBasicCards') || [];
+    let customDelayed = wx.getStorageSync('role10CustomDelayedTreasureCards') || [];
+
+    this.setData({
+      title: '胶吴太祖',
+      skillName: '胶始&乱胶',
+      color: '#008000',
+      bgGradient: 'linear-gradient(135deg, #0a2a0a 0%, #001a00 100%)',
+      icon: '🌩️',
+      storageKey: 'role10Data',
+      mainCard1: savedCard1 || '铁索连环',
+      mainCard2: savedCard2 || '杀',
+      mainCard3: savedCard3 || '闪电',
+      selectingCard: '',
+      normalTreasureCards: savedNormalTreasure,
+      basicCards: savedBasic,
+      delayedTreasureCards: savedDelayedTreasure,
+      customNormalTreasureCards: customNormal,
+      customBasicCardsR10: customBasic,
+      customDelayedTreasureCards: customDelayed
+    });
+  },
+
+  // 点击主要交互句中的可替换牌名
+  onMainCardClick(e) {
+    const { cardtype } = e.currentTarget.dataset;
+    const selectingCard = this.data.selectingCard;
+
+    // 如果点击的是当前已选中的，则取消选择
+    if (selectingCard === cardtype) {
+      this.setData({ selectingCard: '' });
+      this.resetCardSelection();
+    } else {
+      // 先清除之前的选中状态
+      this.resetCardSelection();
+      // 设置新的选中类型
+      this.setData({ selectingCard: cardtype });
+
+      // 根据点击的牌类型，高亮对应的牌列表
+      if (cardtype === 'card1') {
+        // 铁索连环 -> 普通锦囊牌
+        this.highlightCards('normalTreasure');
+      } else if (cardtype === 'card2') {
+        // 杀 -> 基本牌
+        this.highlightCards('basic');
+      } else if (cardtype === 'card3') {
+        // 闪电 -> 延时锦囊牌
+        this.highlightCards('delayedTreasure');
+      }
+    }
+  },
+
+  // 重置所有牌的选中状态
+  resetCardSelection() {
+    const normalTreasureCards = this.data.normalTreasureCards.map(card => ({ ...card, selected: false }));
+    const basicCards = this.data.basicCards.map(card => ({ ...card, selected: false }));
+    const delayedTreasureCards = this.data.delayedTreasureCards.map(card => ({ ...card, selected: false }));
+    const customNormalTreasureCards = this.data.customNormalTreasureCards.map(card => ({ ...card, selected: false }));
+    const customBasicCardsR10 = this.data.customBasicCardsR10.map(card => ({ ...card, selected: false }));
+    const customDelayedTreasureCards = this.data.customDelayedTreasureCards.map(card => ({ ...card, selected: false }));
+
+    this.setData({
+      normalTreasureCards,
+      basicCards,
+      delayedTreasureCards,
+      customNormalTreasureCards,
+      customBasicCardsR10,
+      customDelayedTreasureCards
+    });
+  },
+
+  // 高亮指定类型的牌
+  highlightCards(type) {
+    if (type === 'normalTreasure') {
+      const normalTreasureCards = this.data.normalTreasureCards.map(card => ({ ...card, highlight: true }));
+      this.setData({ normalTreasureCards });
+    } else if (type === 'basic') {
+      const basicCards = this.data.basicCards.map(card => ({ ...card, highlight: true }));
+      this.setData({ basicCards });
+    } else if (type === 'delayedTreasure') {
+      const delayedTreasureCards = this.data.delayedTreasureCards.map(card => ({ ...card, highlight: true }));
+      this.setData({ delayedTreasureCards });
+    }
+  },
+
+  // 选择普通锦囊牌
+  selectNormalTreasureCard(e) {
+    const { index } = e.currentTarget.dataset;
+    const selectingCard = this.data.selectingCard;
+
+    if (selectingCard !== 'card1') return; // 只有点击铁索连环时才允许
+
+    const normalTreasureCards = this.data.normalTreasureCards;
+    const selectedName = normalTreasureCards[index].name;
+
+    // 更新主牌名
+    this.setData({
+      mainCard1: selectedName,
+      selectingCard: '',
+      normalTreasureCards: normalTreasureCards.map(card => ({ ...card, highlight: false }))
+    });
+
+    wx.setStorageSync('role10MainCard1', selectedName);
+  },
+
+  // 选择基本牌
+  selectBasicCard(e) {
+    const { index } = e.currentTarget.dataset;
+    const selectingCard = this.data.selectingCard;
+
+    if (selectingCard !== 'card2') return; // 只有点击杀时才允许
+
+    const basicCards = this.data.basicCards;
+    const selectedName = basicCards[index].name;
+
+    this.setData({
+      mainCard2: selectedName,
+      selectingCard: '',
+      basicCards: basicCards.map(card => ({ ...card, highlight: false }))
+    });
+
+    wx.setStorageSync('role10MainCard2', selectedName);
+  },
+
+  // 选择延时锦囊牌
+  selectDelayedTreasureCard(e) {
+    const { index } = e.currentTarget.dataset;
+    const selectingCard = this.data.selectingCard;
+
+    if (selectingCard !== 'card3') return; // 只有点击闪电时才允许
+
+    const delayedTreasureCards = this.data.delayedTreasureCards;
+    const selectedName = delayedTreasureCards[index].name;
+
+    this.setData({
+      mainCard3: selectedName,
+      selectingCard: '',
+      delayedTreasureCards: delayedTreasureCards.map(card => ({ ...card, highlight: false }))
+    });
+
+    wx.setStorageSync('role10MainCard3', selectedName);
+  },
+
+  // 选择自定义普通锦囊牌
+  selectCustomNormalTreasureCard(e) {
+    const { index } = e.currentTarget.dataset;
+    const selectingCard = this.data.selectingCard;
+
+    if (selectingCard !== 'card1') return;
+
+    const customNormalTreasureCards = this.data.customNormalTreasureCards;
+    const selectedName = customNormalTreasureCards[index].name;
+
+    this.setData({
+      mainCard1: selectedName,
+      selectingCard: '',
+      customNormalTreasureCards: customNormalTreasureCards.map(card => ({ ...card, highlight: false }))
+    });
+
+    wx.setStorageSync('role10MainCard1', selectedName);
+  },
+
+  // 选择自定义基本牌
+  selectCustomBasicCardR10(e) {
+    const { index } = e.currentTarget.dataset;
+    const selectingCard = this.data.selectingCard;
+
+    if (selectingCard !== 'card2') return;
+
+    const customBasicCardsR10 = this.data.customBasicCardsR10;
+    const selectedName = customBasicCardsR10[index].name;
+
+    this.setData({
+      mainCard2: selectedName,
+      selectingCard: '',
+      customBasicCardsR10: customBasicCardsR10.map(card => ({ ...card, highlight: false }))
+    });
+
+    wx.setStorageSync('role10MainCard2', selectedName);
+  },
+
+  // 选择自定义延时锦囊牌
+  selectCustomDelayedTreasureCard(e) {
+    const { index } = e.currentTarget.dataset;
+    const selectingCard = this.data.selectingCard;
+
+    if (selectingCard !== 'card3') return;
+
+    const customDelayedTreasureCards = this.data.customDelayedTreasureCards;
+    const selectedName = customDelayedTreasureCards[index].name;
+
+    this.setData({
+      mainCard3: selectedName,
+      selectingCard: '',
+      customDelayedTreasureCards: customDelayedTreasureCards.map(card => ({ ...card, highlight: false }))
+    });
+
+    wx.setStorageSync('role10MainCard3', selectedName);
+  },
+
+  // 删除自定义牌
+  deleteCustomR10Card(e) {
+    const { index, type } = e.currentTarget.dataset;
+
+    if (type === 'normalTreasure') {
+      let customNormalTreasureCards = this.data.customNormalTreasureCards;
+      customNormalTreasureCards.splice(index, 1);
+      this.setData({ customNormalTreasureCards });
+      wx.setStorageSync('role10CustomNormalTreasureCards', customNormalTreasureCards);
+    } else if (type === 'basic') {
+      let customBasicCardsR10 = this.data.customBasicCardsR10;
+      customBasicCardsR10.splice(index, 1);
+      this.setData({ customBasicCardsR10 });
+      wx.setStorageSync('role10CustomBasicCards', customBasicCardsR10);
+    } else if (type === 'delayedTreasure') {
+      let customDelayedTreasureCards = this.data.customDelayedTreasureCards;
+      customDelayedTreasureCards.splice(index, 1);
+      this.setData({ customDelayedTreasureCards });
+      wx.setStorageSync('role10CustomDelayedTreasureCards', customDelayedTreasureCards);
+    }
+  },
+
+  // 显示添加自定义牌对话框
+  showAddR10CardDialog(e) {
+    const { type } = e.currentTarget.dataset;
+    this.setData({
+      showAddR10CardDialog: true,
+      newR10CardName: '',
+      addR10CardType: type
+    });
+  },
+
+  // 隐藏添加自定义牌对话框
+  hideAddR10CardDialog() {
+    this.setData({
+      showAddR10CardDialog: false,
+      newR10CardName: '',
+      addR10CardType: ''
+    });
+  },
+
+  // 输入自定义牌名
+  inputR10CardName(e) {
+    this.setData({ newR10CardName: e.detail.value });
+  },
+
+  // 确认添加自定义牌
+  confirmAddR10Card() {
+    const { newR10CardName, addR10CardType } = this.data;
+    if (!newR10CardName || newR10CardName.trim() === '') {
+      wx.showToast({ title: '请输入牌名', icon: 'none' });
+      return;
+    }
+
+    const newCard = { name: newR10CardName.trim(), selected: false, highlight: false };
+
+    if (addR10CardType === 'normalTreasure') {
+      const customNormalTreasureCards = [...this.data.customNormalTreasureCards, newCard];
+      this.setData({ customNormalTreasureCards });
+      wx.setStorageSync('role10CustomNormalTreasureCards', customNormalTreasureCards);
+    } else if (addR10CardType === 'basic') {
+      const customBasicCardsR10 = [...this.data.customBasicCardsR10, newCard];
+      this.setData({ customBasicCardsR10 });
+      wx.setStorageSync('role10CustomBasicCards', customBasicCardsR10);
+    } else if (addR10CardType === 'delayedTreasure') {
+      const customDelayedTreasureCards = [...this.data.customDelayedTreasureCards, newCard];
+      this.setData({ customDelayedTreasureCards });
+      wx.setStorageSync('role10CustomDelayedTreasureCards', customDelayedTreasureCards);
+    }
+
+    this.hideAddR10CardDialog();
+    wx.showToast({ title: '添加成功', icon: 'success' });
+  },
+
+  // 重置为主要交互句的默认状态
+  resetMainCards() {
+    this.setData({
+      mainCard1: '铁索连环',
+      mainCard2: '杀',
+      mainCard3: '闪电',
+      selectingCard: ''
+    });
+    this.resetCardSelection();
+
+    wx.setStorageSync('role10MainCard1', '铁索连环');
+    wx.setStorageSync('role10MainCard2', '杀');
+    wx.setStorageSync('role10MainCard3', '闪电');
+
+    wx.showToast({ title: '已重置', icon: 'success' });
   }
 });

@@ -74,6 +74,14 @@ Page({
         image: 'cloud://prod-4ggix83ac84d66af.7072-prod-4ggix83ac84d66af-1413711905/巾帼胶杰-邹印.jpg',
         color: '#dc143c',
         bgGradient: 'linear-gradient(135deg, #3a1a22 0%, #1f0d12 100%)'
+      },
+      {
+        id: 'role10',
+        title: '胶吴太祖',
+        subtitle: '贾士杰',
+        image: 'cloud://prod-4ggix83ac84d66af.7072-prod-4ggix83ac84d66af-1413711905/胶吴太祖-贾士杰.jpg',
+        color: '#008000',
+        bgGradient: 'linear-gradient(135deg, #0a2a0a 0%, #001a00 100%)'
       }
     ]
   },
