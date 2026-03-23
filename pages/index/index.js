@@ -47,7 +47,7 @@ Page({
         id: 'role6',
         title: '耐摔疤龙',
         subtitle: '黄奕龙',
-        image: '/images/耐摔疤龙-黄奕龙.png',
+        image: 'cloud://prod-4ggix83ac84d66af.7072-prod-4ggix83ac84d66af-1413711905/耐摔疤龙-黄奕龙.jpg',
         color: '#e74c3c',
         bgGradient: 'linear-gradient(135deg, #3a1a1a 0%, #1a2e1a 100%)'
       },
@@ -55,7 +55,7 @@ Page({
         id: 'role7',
         title: '胶始胶终',
         subtitle: '西西弗胶',
-        image: '/images/胶始胶终-西西弗胶.png',
+        image: 'cloud://prod-4ggix83ac84d66af.7072-prod-4ggix83ac84d66af-1413711905/胶始胶终-西西弗胶.jpg',
         color: '#f39c12',
         bgGradient: 'linear-gradient(135deg, #3a2e1a 0%, #1f1a0d 100%)'
       },
@@ -63,7 +63,7 @@ Page({
         id: 'role8',
         title: '胶尅',
         subtitle: '闫方正&文晓帅',
-        image: '/images/胶尅-闫方正&文晓帅.png',
+        image: 'cloud://prod-4ggix83ac84d66af.7072-prod-4ggix83ac84d66af-1413711905/胶尅-闫方正&文晓帅.jpg',
         color: '#95a5a6',
         bgGradient: 'linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%)'
       },
@@ -71,7 +71,7 @@ Page({
         id: 'role9',
         title: '巾帼胶杰',
         subtitle: '邹印',
-        image: '/images/巾帼胶杰-邹印.png',
+        image: 'cloud://prod-4ggix83ac84d66af.7072-prod-4ggix83ac84d66af-1413711905/巾帼胶杰-邹印.jpg',
         color: '#dc143c',
         bgGradient: 'linear-gradient(135deg, #3a1a22 0%, #1f0d12 100%)'
       }
