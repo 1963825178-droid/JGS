@@ -276,6 +276,159 @@
   margin-bottom: 20rpx;
 }
 
+/* 角色3/角色6：页面刷新按钮 */
+.role-refresh-side-btn {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 116rpx);
+  right: 28rpx;
+  z-index: 130;
+  padding: 14rpx 24rpx;
+  border-radius: 12rpx;
+  background: rgba(255, 255, 255, 0.12);
+  border: 2rpx solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.35), 0 0 20rpx var(--theme-color);
+  backdrop-filter: blur(12rpx);
+}
+
+.role-refresh-side-btn:active {
+  transform: scale(0.95);
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.role-refresh-text {
+  font-size: 26rpx;
+  color: #fff;
+  font-weight: 600;
+}
+
+/* 角色3/角色6：体力信息指示器 */
+.health-section {
+  padding: 0 30rpx 20rpx;
+  box-sizing: border-box;
+}
+
+.health-indicator {
+  background: rgba(255, 255, 255, 0.06);
+  border: 2rpx solid rgba(255, 255, 255, 0.14);
+  border-radius: 18rpx;
+  padding: 24rpx;
+  box-shadow: 0 12rpx 36rpx rgba(0, 0, 0, 0.28), inset 0 0 30rpx rgba(255, 255, 255, 0.03);
+}
+
+.health-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22rpx;
+}
+
+.health-summary-label {
+  font-size: 30rpx;
+  color: #fff;
+  font-weight: 700;
+  text-shadow: 0 0 16rpx var(--theme-color);
+}
+
+.health-summary-value {
+  display: flex;
+  align-items: baseline;
+  gap: 8rpx;
+  padding: 8rpx 22rpx;
+  border-radius: 12rpx;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1rpx solid rgba(255, 255, 255, 0.1);
+}
+
+.health-current {
+  font-size: 46rpx;
+  color: #fff;
+  font-weight: 800;
+}
+
+.health-slash,
+.health-max {
+  font-size: 28rpx;
+  color: var(--theme-color);
+  font-weight: 700;
+}
+
+.health-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 18rpx;
+}
+
+.health-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.health-label {
+  font-size: 26rpx;
+  color: #ccc;
+  font-weight: 600;
+}
+
+.health-controls {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.health-btn {
+  width: 58rpx;
+  height: 58rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx solid;
+  transition: all 0.2s ease;
+}
+
+.health-btn:active:not(.health-btn-disabled) {
+  transform: scale(0.9);
+}
+
+.health-btn-minus {
+  background: rgba(255, 107, 107, 0.15);
+  border-color: rgba(255, 107, 107, 0.5);
+  color: #ff6b6b;
+}
+
+.health-btn-plus {
+  background: rgba(0, 255, 136, 0.15);
+  border-color: rgba(0, 255, 136, 0.5);
+  color: #00ff88;
+}
+
+.health-btn text {
+  font-size: 34rpx;
+  line-height: 1;
+  font-weight: 700;
+}
+
+.health-btn-disabled {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.health-value-box {
+  min-width: 88rpx;
+  padding: 8rpx 16rpx;
+  border-radius: 10rpx;
+  background: rgba(0, 0, 0, 0.25);
+  text-align: center;
+}
+
+.health-value {
+  font-size: 32rpx;
+  color: #fff;
+  font-weight: 700;
+}
+
 /* 条件区域 */
 .cond-area {
   margin-top: 40rpx;

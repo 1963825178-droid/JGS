@@ -11,6 +11,10 @@ Page({
     attributes: [],
     storageKey: '',
     max3Count: 0,
+    hp: 0,
+    maxHp: 0,
+    healthStorageKey: '',
+    healthLimit: 50,
     // 角色1：装备栏数据
     equipSlots: [],
     // 角色2：体力失去提示
@@ -346,6 +350,129 @@ Page({
     wx.navigateBack();
   },
 
+  // ========== 体力信息：角色3/角色6共用 ==========
+  normalizeHealthValue(value, fallback) {
+    if (typeof value !== 'number' || !isFinite(value)) {
+      return fallback;
+    }
+    return Math.floor(value);
+  },
+
+  initHealthData(storageKey, defaultHp, defaultMaxHp) {
+    const savedHealth = wx.getStorageSync(storageKey);
+    const limit = this.data.healthLimit;
+    let maxHp = defaultMaxHp;
+    let hp = defaultHp;
+
+    if (savedHealth) {
+      hp = this.normalizeHealthValue(savedHealth.hp, defaultHp);
+      maxHp = this.normalizeHealthValue(savedHealth.maxHp, defaultMaxHp);
+    }
+
+    maxHp = Math.max(0, Math.min(maxHp, limit));
+    if (hp > maxHp) {
+      hp = maxHp;
+    }
+
+    this.setData({ hp, maxHp, healthStorageKey: storageKey });
+    wx.setStorageSync(storageKey, { hp, maxHp });
+  },
+
+  saveHealthData(hp = this.data.hp, maxHp = this.data.maxHp) {
+    if (!this.data.healthStorageKey) return;
+    wx.setStorageSync(this.data.healthStorageKey, { hp, maxHp });
+  },
+
+  increaseHp() {
+    if (this.data.hp >= this.data.maxHp) {
+      wx.showToast({ title: '已达体力上限', icon: 'none' });
+      return;
+    }
+    const hp = Math.min(this.data.hp + 1, this.data.maxHp);
+    this.setData({ hp });
+    this.saveHealthData(hp, this.data.maxHp);
+  },
+
+  decreaseHp() {
+    const hp = this.data.hp - 1;
+    this.setData({ hp });
+    this.saveHealthData(hp, this.data.maxHp);
+  },
+
+  increaseMaxHp() {
+    if (this.data.maxHp >= this.data.healthLimit) {
+      wx.showToast({ title: '已达设置上限', icon: 'none' });
+      return;
+    }
+    const maxHp = this.data.maxHp + 1;
+    this.setData({ maxHp });
+    this.saveHealthData(this.data.hp, maxHp);
+  },
+
+  decreaseMaxHp() {
+    if (this.data.maxHp <= 0) {
+      wx.showToast({ title: '体力上限不能小于0', icon: 'none' });
+      return;
+    }
+    const maxHp = this.data.maxHp - 1;
+    const hp = this.data.hp > maxHp ? maxHp : this.data.hp;
+    this.setData({ hp, maxHp });
+    this.saveHealthData(hp, maxHp);
+  },
+
+  addRole3MaxHpByEdibleCard() {
+    if (this.data.type !== 'role3' || this.data.maxHp >= this.data.healthLimit) {
+      return;
+    }
+    const maxHp = this.data.maxHp + 1;
+    this.setData({ maxHp });
+    this.saveHealthData(this.data.hp, maxHp);
+  },
+
+  onRoleRefreshTap() {
+    if (this.data.type !== 'role3' && this.data.type !== 'role6') return;
+
+    const roleName = this.data.type === 'role3' ? '程一帆' : '黄奕龙';
+    wx.showModal({
+      title: `确认刷新${roleName}？`,
+      content: '刷新后会重置本页记录和体力信息。',
+      confirmText: '确认刷新',
+      cancelText: '取消',
+      success: (res) => {
+        if (!res.confirm) return;
+        if (this.data.type === 'role3') {
+          this.resetRole3Page();
+        } else if (this.data.type === 'role6') {
+          this.resetRole6Page();
+        }
+      }
+    });
+  },
+
+  resetRole3Page() {
+    const edibleCards = this.data.edibleCards.map(card => ({ ...card, active: false }));
+    const customEdibleCards = this.data.customEdibleCards.map(card => ({ ...card, active: false }));
+    const hp = 5;
+    const maxHp = 5;
+
+    this.setData({ edibleCards, customEdibleCards, hp, maxHp });
+    wx.setStorageSync('role3EdibleCards', edibleCards);
+    wx.setStorageSync('role3CustomEdibleCards', customEdibleCards);
+    wx.setStorageSync('role3Health', { hp, maxHp });
+    wx.showToast({ title: '已刷新', icon: 'success' });
+  },
+
+  resetRole6Page() {
+    const forgeCount = 0;
+    const hp = 3;
+    const maxHp = 4;
+
+    this.setData({ forgeCount, hp, maxHp });
+    wx.setStorageSync('role6ForgeCount', forgeCount);
+    wx.setStorageSync('role6Health', { hp, maxHp });
+    wx.showToast({ title: '已刷新', icon: 'success' });
+  },
+
   // ========== 角色3：程一帆 - 可食用牌 ==========
   initRole3Data() {
     // 计划内可食用牌
@@ -371,24 +498,35 @@ Page({
       edibleCards: savedEdible,
       customEdibleCards: customCards
     });
+    this.initHealthData('role3Health', 5, 5);
   },
 
   // 切换计划内可食用牌状态
   toggleEdibleCard(e) {
     const { index } = e.currentTarget.dataset;
     const edibleCards = this.data.edibleCards;
+    const wasActive = edibleCards[index].active;
     edibleCards[index].active = !edibleCards[index].active;
     this.setData({ edibleCards });
     wx.setStorageSync('role3EdibleCards', edibleCards);
+
+    if (!wasActive && edibleCards[index].active) {
+      this.addRole3MaxHpByEdibleCard();
+    }
   },
 
   // 切换自定义可食用牌状态
   toggleCustomEdibleCard(e) {
     const { index } = e.currentTarget.dataset;
     const customEdibleCards = this.data.customEdibleCards;
+    const wasActive = customEdibleCards[index].active;
     customEdibleCards[index].active = !customEdibleCards[index].active;
     this.setData({ customEdibleCards });
     wx.setStorageSync('role3CustomEdibleCards', customEdibleCards);
+
+    if (!wasActive && customEdibleCards[index].active) {
+      this.addRole3MaxHpByEdibleCard();
+    }
   },
 
   // 删除自定义可食用牌
@@ -444,6 +582,7 @@ Page({
       newEdibleCardName: ''
     });
     wx.setStorageSync('role3CustomEdibleCards', customEdibleCards);
+    this.addRole3MaxHpByEdibleCard();
   },
 
   // ========== 角色4：文晓帅 - 记录牌名 ==========
@@ -847,6 +986,7 @@ Page({
       storageKey: 'role6Data',
       forgeCount: forgeCount
     });
+    this.initHealthData('role6Health', 3, 4);
   },
 
   // 增加锻标记

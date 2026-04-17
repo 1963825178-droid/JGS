@@ -17,6 +17,10 @@
     <view class="nav-placeholder"></view>
   </view>
 
+  <view class="role-refresh-side-btn" wx:if="{{type === 'role3' || type === 'role6'}}" bindtap="onRoleRefreshTap">
+    <text class="role-refresh-text">刷新</text>
+  </view>
+
   <!-- 技能名称和范围说明（role3~11 使用流式布局） -->
   <view class="skill-header-flow" wx:if="{{type === 'role3' || type === 'role4' || type === 'role5' || type === 'role6' || type === 'role7' || type === 'role8' || type === 'role9' || type === 'role10' || type === 'role11'}}">
     <view class="skill-name">【{{skillName}}】</view>
@@ -127,6 +131,52 @@
   <!-- 角色2：体力失去警告提示 -->
   <view class="warning-toast {{showWarning ? 'warning-show' : ''}}" wx:if="{{type === 'role2'}}">
     <text class="warning-text">你下次因此弃牌时须失去1点体力</text>
+  </view>
+
+  <!-- 角色3/角色6：体力信息指示器 -->
+  <view class="health-section" wx:if="{{type === 'role3' || type === 'role6'}}">
+    <view class="health-indicator">
+      <view class="health-summary">
+        <text class="health-summary-label">体力</text>
+        <view class="health-summary-value">
+          <text class="health-current">{{hp}}</text>
+          <text class="health-slash">/</text>
+          <text class="health-max">{{maxHp}}</text>
+        </view>
+      </view>
+
+      <view class="health-rows">
+        <view class="health-row">
+          <text class="health-label">当前体力</text>
+          <view class="health-controls">
+            <view class="health-btn health-btn-minus" bindtap="decreaseHp">
+              <text>−</text>
+            </view>
+            <view class="health-value-box">
+              <text class="health-value">{{hp}}</text>
+            </view>
+            <view class="health-btn health-btn-plus {{hp >= maxHp ? 'health-btn-disabled' : ''}}" bindtap="increaseHp">
+              <text>+</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="health-row">
+          <text class="health-label">体力上限</text>
+          <view class="health-controls">
+            <view class="health-btn health-btn-minus {{maxHp <= 0 ? 'health-btn-disabled' : ''}}" bindtap="decreaseMaxHp">
+              <text>−</text>
+            </view>
+            <view class="health-value-box">
+              <text class="health-value">{{maxHp}}</text>
+            </view>
+            <view class="health-btn health-btn-plus {{maxHp >= healthLimit ? 'health-btn-disabled' : ''}}" bindtap="increaseMaxHp">
+              <text>+</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
   </view>
 
   <!-- 角色3：程一帆 - 可食用牌 -->
