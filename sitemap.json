@@ -1,5 +1,5 @@
 {
-  "desc": "关于本文件的更多信息，请参考文档 https://developers.weixin.qq.com/miniprogram/dev/framework/sitemap.html",
+  "desc": "了解关于本程序的更多信息，请添加作者微信：15721715331",
   "rules": [{
     "action": "allow",
     "page": "*"

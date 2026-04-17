@@ -1586,7 +1586,7 @@ Page({
       skillName: '胶诗',
       color: '#8b5cf6',
       bgGradient: 'linear-gradient(135deg, #2a1a3a 0%, #1a0d2e 100%)',
-      icon: '📜',
+      icon: '🎭',
       storageKey: 'role11Data',
       r11Points,
       r11ActiveSkills: []
