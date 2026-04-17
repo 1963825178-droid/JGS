@@ -17,10 +17,6 @@
     <view class="nav-placeholder"></view>
   </view>
 
-  <view class="role-refresh-side-btn" wx:if="{{type === 'role3' || type === 'role6'}}" bindtap="onRoleRefreshTap">
-    <text class="role-refresh-text">刷新</text>
-  </view>
-
   <!-- 技能名称和范围说明（role3~11 使用流式布局） -->
   <view class="skill-header-flow" wx:if="{{type === 'role3' || type === 'role4' || type === 'role5' || type === 'role6' || type === 'role7' || type === 'role8' || type === 'role9' || type === 'role10' || type === 'role11'}}">
     <view class="skill-name">【{{skillName}}】</view>
@@ -137,11 +133,16 @@
   <view class="health-section" wx:if="{{type === 'role3' || type === 'role6'}}">
     <view class="health-indicator">
       <view class="health-summary">
-        <text class="health-summary-label">体力</text>
-        <view class="health-summary-value">
-          <text class="health-current">{{hp}}</text>
-          <text class="health-slash">/</text>
-          <text class="health-max">{{maxHp}}</text>
+        <view class="health-summary-main">
+          <text class="health-summary-label">体力</text>
+          <view class="health-summary-value">
+            <text class="health-current">{{hp}}</text>
+            <text class="health-slash">/</text>
+            <text class="health-max">{{maxHp}}</text>
+          </view>
+        </view>
+        <view class="role-refresh-inline-btn" bindtap="onRoleRefreshTap">
+          <text class="role-refresh-text">刷新</text>
         </view>
       </view>
 
@@ -383,20 +384,41 @@
 
   <!-- 角色6：黄奕龙 - 摔打（锻标记） -->
   <view class="forge-section" wx:if="{{type === 'role6'}}">
-    <view class="forge-display">
-      <view class="forge-title">锻标记</view>
-      <view class="forge-controls">
-        <view 
-          class="charge-btn charge-btn-minus {{forgeCount <= 0 ? 'charge-btn-disabled' : ''}}" 
+    <view class="damage-countdown-display">
+      <view class="damage-countdown-title">若意图增加1点体力上限，你还需受伤多少次：</view>
+      <view class="damage-countdown-controls">
+        <view
+          class="charge-btn charge-btn-minus"
+          bindtap="decreaseRole6DamageCountdown"
+        >
+          <text class="charge-btn-icon">−</text>
+        </view>
+        <view class="charge-value-wrapper damage-countdown-value-wrapper">
+          <text class="charge-value damage-countdown-value">{{role6DamageCountdown}}</text>
+        </view>
+        <view
+          class="charge-btn charge-btn-plus {{role6DamageCountdown >= 3 ? 'charge-btn-disabled' : ''}}"
+          bindtap="increaseRole6DamageCountdown"
+        >
+          <text class="charge-btn-icon">+</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="damage-countdown-display forge-display">
+      <view class="damage-countdown-title forge-title">锻标记</view>
+      <view class="damage-countdown-controls forge-controls">
+        <view
+          class="charge-btn charge-btn-minus {{forgeCount <= 0 ? 'charge-btn-disabled' : ''}}"
           bindtap="decreaseForge"
         >
           <text class="charge-btn-icon">−</text>
         </view>
-        <view class="charge-value-wrapper forge-value-wrapper">
-          <text class="charge-value forge-value">{{forgeCount}}</text>
+        <view class="charge-value-wrapper damage-countdown-value-wrapper forge-value-wrapper">
+          <text class="charge-value damage-countdown-value forge-value">{{forgeCount}}</text>
         </view>
-        <view 
-          class="charge-btn charge-btn-plus" 
+        <view
+          class="charge-btn charge-btn-plus"
           bindtap="increaseForge"
         >
           <text class="charge-btn-icon">+</text>

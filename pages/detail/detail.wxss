@@ -277,20 +277,16 @@
 }
 
 /* 角色3/角色6：页面刷新按钮 */
-.role-refresh-side-btn {
-  position: fixed;
-  top: calc(env(safe-area-inset-top) + 116rpx);
-  right: 28rpx;
-  z-index: 130;
+.role-refresh-inline-btn {
   padding: 14rpx 24rpx;
   border-radius: 12rpx;
   background: rgba(255, 255, 255, 0.12);
   border: 2rpx solid rgba(255, 255, 255, 0.25);
-  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.35), 0 0 20rpx var(--theme-color);
-  backdrop-filter: blur(12rpx);
+  box-shadow: 0 6rpx 18rpx rgba(0, 0, 0, 0.25), 0 0 14rpx var(--theme-color);
+  flex-shrink: 0;
 }
 
-.role-refresh-side-btn:active {
+.role-refresh-inline-btn:active {
   transform: scale(0.95);
   background: rgba(255, 255, 255, 0.2);
 }
@@ -319,7 +315,17 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 20rpx;
   margin-bottom: 22rpx;
+}
+
+.health-summary-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  flex: 1;
+  min-width: 0;
 }
 
 .health-summary-label {
@@ -1079,46 +1085,65 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 24rpx;
 }
 
-.forge-display {
-  background: rgba(231, 76, 60, 0.1);
-  border: 2rpx solid rgba(231, 76, 60, 0.3);
-  border-radius: 24rpx;
-  padding: 40rpx 60rpx;
+.damage-countdown-display {
+  width: 100%;
+  background: rgba(231, 76, 60, 0.08);
+  border: 2rpx solid rgba(231, 76, 60, 0.25);
+  border-radius: 20rpx;
+  padding: 28rpx 30rpx;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 22rpx;
 }
 
-.forge-title {
-  font-size: 32rpx;
-  color: #e74c3c;
+.damage-countdown-title {
+  font-size: 27rpx;
+  color: #f1f1f1;
+  line-height: 1.6;
+  text-align: center;
   font-weight: 600;
-  margin-bottom: 30rpx;
 }
 
-.forge-controls {
+.damage-countdown-controls {
   display: flex;
   align-items: center;
   gap: 30rpx;
 }
 
-.forge-value-wrapper {
-  min-width: 160rpx;
-  padding: 20rpx 30rpx;
-  background: rgba(0, 0, 0, 0.3);
-  border-radius: 16rpx;
-  text-align: center;
+.damage-countdown-value-wrapper {
+  min-width: 140rpx;
 }
 
-.forge-value {
-  font-size: 56rpx;
-  font-weight: 700;
+.damage-countdown-value {
   background: linear-gradient(135deg, #ffffff 0%, #e74c3c 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+}
+
+.forge-display {
+  margin-top: 0;
+}
+
+.forge-title {
+  color: #e74c3c;
+}
+
+.forge-controls {
+  gap: 30rpx;
+}
+
+.forge-value-wrapper {
+  min-width: 140rpx;
+}
+
+.forge-value {
+  font-size: 56rpx;
 }
 
 /* ========== 角色7：西西弗胶 - 胶石样式 ========== */

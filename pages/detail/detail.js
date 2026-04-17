@@ -40,6 +40,7 @@ Page({
     chargePoints: 0,
     // 角色6：黄奕龙 - 锻标记
     forgeCount: 0,
+    role6DamageCountdown: 3,
     // 角色7：西西弗胶 - 胶石
     mergeItems: [],
     mergeConfirmEnabled: false,
@@ -218,6 +219,12 @@ Page({
       // 角色2：数值到达3时显示体力失去提示
       if (this.data.type === 'role2' && attr.value === 3) {
         this.showWarningTip();
+      } else if (this.data.type === 'role1' && attr.value === 3) {
+        wx.showToast({
+          title: '你须减少1点体力上限',
+          icon: 'none',
+          duration: 2000
+        });
       }
     } else {
       wx.showToast({
@@ -466,10 +473,12 @@ Page({
     const forgeCount = 0;
     const hp = 3;
     const maxHp = 4;
+    const role6DamageCountdown = 3;
 
-    this.setData({ forgeCount, hp, maxHp });
+    this.setData({ forgeCount, hp, maxHp, role6DamageCountdown });
     wx.setStorageSync('role6ForgeCount', forgeCount);
     wx.setStorageSync('role6Health', { hp, maxHp });
+    wx.setStorageSync('role6DamageCountdown', role6DamageCountdown);
     wx.showToast({ title: '已刷新', icon: 'success' });
   },
 
@@ -977,6 +986,11 @@ Page({
       forgeCount = 0;
       wx.setStorageSync('role6ForgeCount', forgeCount);
     }
+    let role6DamageCountdown = wx.getStorageSync('role6DamageCountdown');
+    if (role6DamageCountdown === null || role6DamageCountdown === undefined || typeof role6DamageCountdown !== 'number' || role6DamageCountdown < 1) {
+      role6DamageCountdown = 3;
+      wx.setStorageSync('role6DamageCountdown', role6DamageCountdown);
+    }
     this.setData({
       title: '耐摔疤龙',
       skillName: '摔打',
@@ -984,7 +998,8 @@ Page({
       bgGradient: 'linear-gradient(135deg, #3a1a1a 0%, #1a2e1a 100%)',
       icon: '💪',
       storageKey: 'role6Data',
-      forgeCount: forgeCount
+      forgeCount: forgeCount,
+      role6DamageCountdown: role6DamageCountdown
     });
     this.initHealthData('role6Health', 3, 4);
   },
@@ -1005,6 +1020,53 @@ Page({
     } else {
       wx.showToast({ title: '已达最小值', icon: 'none' });
     }
+  },
+
+  // 增加黄奕龙受伤倒数计数
+  increaseRole6DamageCountdown() {
+    if (this.data.role6DamageCountdown >= 3) {
+      wx.showToast({ title: '已达最大值', icon: 'none' });
+      return;
+    }
+    const role6DamageCountdown = this.data.role6DamageCountdown + 1;
+    this.setData({ role6DamageCountdown });
+    wx.setStorageSync('role6DamageCountdown', role6DamageCountdown);
+  },
+
+  // 减少黄奕龙受伤倒数计数
+  decreaseRole6DamageCountdown() {
+    if (this.data.role6DamageCountdown > 1) {
+      const role6DamageCountdown = this.data.role6DamageCountdown - 1;
+      this.setData({ role6DamageCountdown });
+      wx.setStorageSync('role6DamageCountdown', role6DamageCountdown);
+      return;
+    }
+
+    this.triggerRole6MaxHpGain();
+  },
+
+  triggerRole6MaxHpGain() {
+    const role6DamageCountdown = 3;
+    let maxHp = this.data.maxHp;
+
+    if (maxHp < this.data.healthLimit) {
+      maxHp += 1;
+      this.setData({ maxHp, role6DamageCountdown });
+      this.saveHealthData(this.data.hp, maxHp);
+      wx.showToast({
+        title: '体力上限+1',
+        icon: 'none',
+        duration: 1600
+      });
+    } else {
+      this.setData({ role6DamageCountdown });
+      wx.showToast({
+        title: '已达设置上限',
+        icon: 'none'
+      });
+    }
+
+    wx.setStorageSync('role6DamageCountdown', role6DamageCountdown);
   },
 
   // ========== 角色7：西西弗胶 - 胶石 ==========
