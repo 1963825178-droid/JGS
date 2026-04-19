@@ -157,13 +157,7 @@ Page({
       return storageData;
     }
     // 5个装备栏：武器、防具、进攻马、防御马、宝物
-    const defaultSlots = [
-      { id: 0, name: '武器', icon: '⚔️', disabled: false },
-      { id: 1, name: '防具', icon: '🛡️', disabled: false },
-      { id: 2, name: '进攻马', icon: '🐎', disabled: false },
-      { id: 3, name: '防御马', icon: '🐴', disabled: false },
-      { id: 4, name: '宝物', icon: '💎', disabled: false }
-    ];
+    const defaultSlots = this.getDefaultRole1EquipSlots();
     wx.setStorageSync('role1EquipSlots', defaultSlots);
     return defaultSlots;
   },
@@ -357,6 +351,16 @@ Page({
     wx.navigateBack();
   },
 
+  getDefaultRole1EquipSlots() {
+    return [
+      { id: 0, name: '武器', icon: '⚔️', disabled: false },
+      { id: 1, name: '防具', icon: '🛡️', disabled: false },
+      { id: 2, name: '进攻马', icon: '🐎', disabled: false },
+      { id: 3, name: '防御马', icon: '🐴', disabled: false },
+      { id: 4, name: '宝物', icon: '💎', disabled: false }
+    ];
+  },
+
   // ========== 体力信息：角色3/角色6共用 ==========
   normalizeHealthValue(value, fallback) {
     if (typeof value !== 'number' || !isFinite(value)) {
@@ -437,23 +441,83 @@ Page({
   },
 
   onRoleRefreshTap() {
-    if (this.data.type !== 'role3' && this.data.type !== 'role6') return;
+    const roleNameMap = {
+      role1: '黄典奎',
+      role2: '王浩',
+      role3: '程一帆',
+      role4: '文晓帅',
+      role5: '王知翰',
+      role6: '黄奕龙',
+      role8: '胶尅'
+    };
+    const roleName = roleNameMap[this.data.type];
+    if (!roleName) return;
 
-    const roleName = this.data.type === 'role3' ? '程一帆' : '黄奕龙';
     wx.showModal({
       title: `确认刷新${roleName}？`,
-      content: '刷新后会重置本页记录和体力信息。',
+      content: '刷新后会重置本页局内记录。',
       confirmText: '确认刷新',
       cancelText: '取消',
       success: (res) => {
         if (!res.confirm) return;
-        if (this.data.type === 'role3') {
-          this.resetRole3Page();
-        } else if (this.data.type === 'role6') {
-          this.resetRole6Page();
+        const resetMap = {
+          role1: this.resetRole1Page,
+          role2: this.resetRole2Page,
+          role3: this.resetRole3Page,
+          role4: this.resetRole4Page,
+          role5: this.resetRole5Page,
+          role6: this.resetRole6Page,
+          role8: this.resetRole8Page
+        };
+        const resetHandler = resetMap[this.data.type];
+        if (resetHandler) {
+          resetHandler.call(this);
         }
       }
     });
+  },
+
+  resetRole1Page() {
+    const data = {
+      actionCount: 1,
+      otherRoles: 1,
+      givenCards: 1,
+      drawCards: 1,
+      targetCount: 1
+    };
+    const attributes = this.data.attributes.map(attr => ({
+      ...attr,
+      value: data[attr.key]
+    }));
+    const equipSlots = this.getDefaultRole1EquipSlots();
+
+    this.setData({ attributes, equipSlots, max3Count: 0, diceActive: false });
+    wx.setStorageSync('role1Data', data);
+    wx.setStorageSync('role1EquipSlots', equipSlots);
+    wx.showToast({ title: '已刷新', icon: 'success' });
+  },
+
+  resetRole2Page() {
+    const data = {
+      drawCount: 1,
+      discardCount: 1
+    };
+    const attributes = this.data.attributes.map(attr => ({
+      ...attr,
+      value: data[attr.key]
+    }));
+
+    this.setData({
+      attributes,
+      max3Count: 0,
+      diceActive: false,
+      diceRolling: false,
+      diceResult: 0,
+      diceSkill: null,
+      showDiceResult: false
+    });
+    wx.setStorageSync('role2Data', data);
+    wx.showToast({ title: '已刷新', icon: 'success' });
   },
 
   resetRole3Page() {
@@ -469,6 +533,45 @@ Page({
     wx.showToast({ title: '已刷新', icon: 'success' });
   },
 
+  resetRole4Page() {
+    const basicCards = this.data.basicCards.map(card => ({ ...card, recorded: false }));
+    const treasureCards = this.data.treasureCards.map(card => ({ ...card, recorded: false }));
+    const equipCards = this.data.equipCards.map(card => ({ ...card, recorded: false }));
+    const customBasicCards = this.data.customBasicCards.map(card => ({ ...card, recorded: false }));
+    const customTreasureCards = this.data.customTreasureCards.map(card => ({ ...card, recorded: false }));
+    const customEquipCards = this.data.customEquipCards.map(card => ({ ...card, recorded: false }));
+    const recordedCards = [];
+
+    this.setData({
+      basicCards,
+      treasureCards,
+      equipCards,
+      customBasicCards,
+      customTreasureCards,
+      customEquipCards,
+      recordedCards,
+      showAddCardDialog: false,
+      newCardName: '',
+      addCardType: ''
+    });
+    wx.setStorageSync('role4BasicCards', basicCards);
+    wx.setStorageSync('role4TreasureCards', treasureCards);
+    wx.setStorageSync('role4EquipCards', equipCards);
+    wx.setStorageSync('role4CustomBasicCards', customBasicCards);
+    wx.setStorageSync('role4CustomTreasureCards', customTreasureCards);
+    wx.setStorageSync('role4CustomEquipCards', customEquipCards);
+    wx.setStorageSync('role4RecordedCards', recordedCards);
+    wx.showToast({ title: '已刷新', icon: 'success' });
+  },
+
+  resetRole5Page() {
+    const chargePoints = 0;
+
+    this.setData({ chargePoints });
+    wx.setStorageSync('role5ChargePoints', chargePoints);
+    wx.showToast({ title: '已刷新', icon: 'success' });
+  },
+
   resetRole6Page() {
     const forgeCount = 0;
     const hp = 3;
@@ -479,6 +582,24 @@ Page({
     wx.setStorageSync('role6ForgeCount', forgeCount);
     wx.setStorageSync('role6Health', { hp, maxHp });
     wx.setStorageSync('role6DamageCountdown', role6DamageCountdown);
+    wx.showToast({ title: '已刷新', icon: 'success' });
+  },
+
+  resetRole8Page() {
+    const kingCard = '';
+    const smallKingCard = '';
+    const selectingFor = '';
+
+    this.setData({
+      kingCard,
+      smallKingCard,
+      selectingFor,
+      showAddR8CardDialog: false,
+      newR8CardName: '',
+      addR8CardType: ''
+    });
+    wx.removeStorageSync('role8KingCard');
+    wx.removeStorageSync('role8SmallKingCard');
     wx.showToast({ title: '已刷新', icon: 'success' });
   },
 
