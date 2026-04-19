@@ -1,7 +1,7 @@
 // pages/index/index.js
 Page({
   data: {
-    currentIndex: 0,
+    heroCollapsed: false,
     cards: [
       {
         id: 'role1',
@@ -95,28 +95,54 @@ Page({
   },
 
   onLoad() {
-    // 页面加载
+    try {
+      const systemInfo = wx.getSystemInfoSync();
+      const rpxRatio = systemInfo.windowWidth / 750;
+      this._heroCollapseThreshold = Math.round(rpxRatio * 140);
+      this._heroExpandThreshold = Math.round(rpxRatio * 80);
+    } catch (error) {
+      this._heroCollapseThreshold = 70;
+      this._heroExpandThreshold = 40;
+    }
   },
 
-  // 切换到上一个
-  onPrevTap() {
-    const total = this.data.cards.length;
-    const newIndex = (this.data.currentIndex - 1 + total) % total;
-    this.setData({ currentIndex: newIndex });
+  onPageScroll(e) {
+    const collapseThreshold = this._heroCollapseThreshold || 70;
+    const expandThreshold = this._heroExpandThreshold || 40;
+
+    if (!this.data.heroCollapsed && e.scrollTop > collapseThreshold) {
+      this.setData({ heroCollapsed: true });
+      return;
+    }
+
+    if (this.data.heroCollapsed && e.scrollTop < expandThreshold) {
+      this.setData({ heroCollapsed: false });
+    }
   },
 
-  // 切换到下一个
-  onNextTap() {
-    const total = this.data.cards.length;
-    const newIndex = (this.data.currentIndex + 1) % total;
-    this.setData({ currentIndex: newIndex });
+  onImageError(e) {
+    const index = Number(e.currentTarget.dataset.index);
+
+    if (!this.data.cards[index]) {
+      return;
+    }
+
+    this.setData({
+      [`cards[${index}].imageLoadFailed`]: true
+    });
   },
 
   // 点击卡片进入详情页
   onCardTap(e) {
-    const type = e.currentTarget.dataset.type;
+    const index = Number(e.currentTarget.dataset.index);
+    const card = this.data.cards[index];
+
+    if (!card) {
+      return;
+    }
+
     wx.navigateTo({
-      url: `/pages/detail/detail?type=${type}&title=${encodeURIComponent(this.data.cards[this.data.currentIndex].title)}`
+      url: `/pages/detail/detail?type=${card.id}&title=${encodeURIComponent(card.title)}`
     });
   }
 });

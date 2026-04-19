@@ -1,78 +1,88 @@
 <!-- pages/index/index.wxml -->
 <view class="container">
-  <!-- 背景装饰 -->
-  <view class="bg-decoration">
-    <view class="bg-orb bg-orb-1"></view>
-    <view class="bg-orb bg-orb-2"></view>
-    <view class="bg-orb bg-orb-3"></view>
-  </view>
+  <view class="bg-decoration"></view>
 
-  <!-- 页面标题 -->
-  <view class="header">
-    <view class="title">胶国杀小助手</view>
-    <view class="subtitle">打出你的最强胶</view>
-  </view>
+  <view class="hero-shell {{heroCollapsed ? 'hero-shell-collapsed' : ''}}">
+    <view class="hero-panel {{heroCollapsed ? 'hero-collapsed' : ''}}">
+      <view class="header">
+        <view class="title">胶国杀小助手</view>
+        <view class="subtitle">打出你的最强胶</view>
+      </view>
 
-  <!-- 卡片区域 -->
-  <view class="cards-wrapper">
-    <!-- 左侧切换按钮 -->
-    <view class="arrow-btn arrow-left" bindtap="onPrevTap">
-      <text class="arrow-icon">‹</text>
-    </view>
+      <view class="section-heading hero-heading">
+        <view class="section-title">角色展示</view>
+        <view class="section-note">横滑预览，点击进入</view>
+      </view>
 
-    <!-- 中间卡片 -->
-    <view class="card-container">
-      <block wx:for="{{cards}}" wx:key="id">
-        <view 
-          class="card {{currentIndex === index ? 'card-active' : 'card-inactive'}}"
-          style="--accent-color: {{item.color}}; --card-bg: {{item.bgGradient}};"
-          bindtap="onCardTap"
-          data-type="{{item.id}}"
-        >
-          <view class="card-glow"></view>
-          <view class="card-content">
-            <view class="card-image-wrapper">
-              <image 
-                class="card-image" 
-                src="{{item.image}}" 
-                mode="aspectFill"
-                lazy-load
-              />
-              <view class="card-image-placeholder" wx:if="{{!item.image}}">
-                <text class="placeholder-icon">{{item.id === 'character' ? '⚔️' : '🛡️'}}</text>
+      <scroll-view class="featured-scroll" scroll-x="true" show-scrollbar="{{false}}" enhanced="true">
+        <view class="featured-track">
+          <block wx:for="{{cards}}" wx:key="id">
+            <view
+              class="featured-card"
+              style="--accent-color: {{item.color}}; --card-bg: {{item.bgGradient}};"
+              bindtap="onCardTap"
+              data-index="{{index}}"
+            >
+              <view class="featured-glow"></view>
+              <view class="featured-image-wrap">
+                <image
+                  class="featured-image"
+                  src="{{item.image}}"
+                  mode="aspectFill"
+                  lazy-load
+                  binderror="onImageError"
+                  data-index="{{index}}"
+                />
+                <view class="image-placeholder" wx:if="{{!item.image || item.imageLoadFailed}}">
+                  <text class="placeholder-icon">牌</text>
+                </view>
+              </view>
+              <view class="featured-info">
+                <view class="featured-title">{{item.title}}</view>
+                <view class="featured-subtitle">{{item.subtitle}}</view>
               </view>
             </view>
-            <view class="card-info">
-              <view class="card-title" style="color: {{item.color}};">{{item.title}}</view>
-              <view class="card-subtitle">{{item.subtitle}}</view>
-            </view>
-            <view class="card-enter">
-              <text class="enter-text">点击进入</text>
-              <text class="enter-arrow">→</text>
-            </view>
-          </view>
+          </block>
         </view>
-      </block>
-    </view>
-
-    <!-- 右侧切换按钮 -->
-    <view class="arrow-btn arrow-right" bindtap="onNextTap">
-      <text class="arrow-icon">›</text>
+      </scroll-view>
     </view>
   </view>
 
-  <!-- 指示器 -->
-  <view class="indicators">
+  <view class="section-heading grid-heading">
+    <view class="section-title">全览角色</view>
+    <view class="section-note">下滑快速选择角色，点击进入</view>
+  </view>
+
+  <view class="role-grid">
     <block wx:for="{{cards}}" wx:key="id">
-      <view 
-        class="indicator {{currentIndex === index ? 'indicator-active' : ''}}"
-        style="--indicator-color: {{item.color}};"
-      ></view>
+      <view
+        class="role-tile"
+        style="--accent-color: {{item.color}};"
+        bindtap="onCardTap"
+        data-index="{{index}}"
+      >
+        <view class="tile-image-wrap">
+          <image
+            class="tile-image"
+            src="{{item.image}}"
+            mode="aspectFill"
+            lazy-load
+            binderror="onImageError"
+            data-index="{{index}}"
+          />
+          <view class="tile-placeholder" wx:if="{{!item.image || item.imageLoadFailed}}">
+            <text>牌</text>
+          </view>
+        </view>
+        <view class="tile-info">
+          <view class="tile-title">{{item.title}}</view>
+          <view class="tile-subtitle">{{item.subtitle}}</view>
+        </view>
+      </view>
     </block>
   </view>
 
-  <!-- 底部提示 -->
   <view class="footer-tip">
-    <text class="tip-text">点击两侧箭头切换卡片 · 点击卡片内容进入详情</text>
+    <text class="tip-text">横滑预览 · 下方快速进入</text>
   </view>
 </view>
