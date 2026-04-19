@@ -14,14 +14,22 @@
         <view class="section-note">横滑预览，点击进入</view>
       </view>
 
-      <scroll-view class="featured-scroll" scroll-x="true" show-scrollbar="{{false}}" enhanced="true">
+      <scroll-view
+        class="featured-scroll"
+        scroll-x="true"
+        scroll-left="{{featuredScrollLeft}}"
+        scroll-with-animation="{{false}}"
+        show-scrollbar="{{false}}"
+        enhanced="true"
+        bindscroll="onFeaturedScroll"
+      >
         <view class="featured-track">
-          <block wx:for="{{cards}}" wx:key="id">
+          <block wx:for="{{featuredCards}}" wx:key="loopKey">
             <view
               class="featured-card"
               style="--accent-color: {{item.color}}; --card-bg: {{item.bgGradient}};"
               bindtap="onCardTap"
-              data-index="{{index}}"
+              data-index="{{item.originalIndex}}"
             >
               <view class="featured-glow"></view>
               <view class="featured-image-wrap">
@@ -31,7 +39,7 @@
                   mode="aspectFill"
                   lazy-load
                   binderror="onImageError"
-                  data-index="{{index}}"
+                  data-index="{{item.originalIndex}}"
                 />
                 <view class="image-placeholder" wx:if="{{!item.image || item.imageLoadFailed}}">
                   <text class="placeholder-icon">牌</text>

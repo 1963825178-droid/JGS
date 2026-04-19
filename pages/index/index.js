@@ -2,6 +2,8 @@
 Page({
   data: {
     heroCollapsed: false,
+    featuredCards: [],
+    featuredScrollLeft: 0,
     cards: [
       {
         id: 'role1',
@@ -95,15 +97,20 @@ Page({
   },
 
   onLoad() {
+    let rpxRatio = 0.5;
+
     try {
       const systemInfo = wx.getSystemInfoSync();
-      const rpxRatio = systemInfo.windowWidth / 750;
+      rpxRatio = systemInfo.windowWidth / 750;
       this._heroCollapseThreshold = Math.round(rpxRatio * 140);
       this._heroExpandThreshold = Math.round(rpxRatio * 80);
     } catch (error) {
       this._heroCollapseThreshold = 70;
       this._heroExpandThreshold = 40;
     }
+
+    this._rpxRatio = rpxRatio;
+    this.initFeaturedCarousel();
   },
 
   onPageScroll(e) {
@@ -120,6 +127,96 @@ Page({
     }
   },
 
+  initFeaturedCarousel() {
+    const cards = this.data.cards;
+    const featuredCards = [];
+
+    for (let copyIndex = 0; copyIndex < 3; copyIndex += 1) {
+      cards.forEach((card, index) => {
+        featuredCards.push(Object.assign({}, card, {
+          originalIndex: index,
+          loopKey: `${copyIndex}-${card.id}`
+        }));
+      });
+    }
+
+    const randomIndex = Math.floor(Math.random() * cards.length);
+    const featuredScrollLeft = this.getFeaturedScrollLeft(randomIndex, false);
+
+    this._featuredScrollInitializing = true;
+    this.setData({
+      featuredCards,
+      featuredScrollLeft
+    }, () => {
+      setTimeout(() => {
+        this._featuredScrollInitializing = false;
+      }, 120);
+    });
+  },
+
+  getFeaturedScrollLeft(index, collapsed) {
+    const cardsLength = this.data.cards.length;
+    const strideRpx = collapsed ? 256 : 412;
+    const stride = strideRpx * (this._rpxRatio || 0.5);
+    const segmentWidth = stride * cardsLength;
+
+    return Math.round(segmentWidth + stride * index);
+  },
+
+  getFeaturedSegmentWidth() {
+    const cardsLength = this.data.cards.length;
+    const strideRpx = this.data.heroCollapsed ? 256 : 412;
+
+    return strideRpx * (this._rpxRatio || 0.5) * cardsLength;
+  },
+
+  onFeaturedScroll(e) {
+    if (this._featuredScrollInitializing || this._featuredScrollResetting) {
+      return;
+    }
+
+    const segmentWidth = this.getFeaturedSegmentWidth();
+    const scrollLeft = e.detail.scrollLeft;
+    let nextScrollLeft = null;
+
+    if (scrollLeft < segmentWidth * 0.5) {
+      nextScrollLeft = scrollLeft + segmentWidth;
+    } else if (scrollLeft > segmentWidth * 1.5) {
+      nextScrollLeft = scrollLeft - segmentWidth;
+    }
+
+    if (nextScrollLeft === null) {
+      return;
+    }
+
+    this.resetFeaturedScroll(Math.round(nextScrollLeft));
+  },
+
+  resetFeaturedScroll(scrollLeft) {
+    const finishReset = () => {
+      setTimeout(() => {
+        this._featuredScrollResetting = false;
+      }, 80);
+    };
+
+    this._featuredScrollResetting = true;
+
+    if (scrollLeft === this.data.featuredScrollLeft) {
+      this.setData({
+        featuredScrollLeft: scrollLeft + 1
+      }, () => {
+        this.setData({
+          featuredScrollLeft: scrollLeft
+        }, finishReset);
+      });
+      return;
+    }
+
+    this.setData({
+      featuredScrollLeft: scrollLeft
+    }, finishReset);
+  },
+
   onImageError(e) {
     const index = Number(e.currentTarget.dataset.index);
 
@@ -127,9 +224,17 @@ Page({
       return;
     }
 
-    this.setData({
+    const updates = {
       [`cards[${index}].imageLoadFailed`]: true
+    };
+
+    this.data.featuredCards.forEach((card, featuredIndex) => {
+      if (card.originalIndex === index) {
+        updates[`featuredCards[${featuredIndex}].imageLoadFailed`] = true;
+      }
     });
+
+    this.setData(updates);
   },
 
   // 点击卡片进入详情页
