@@ -80,7 +80,11 @@ Page({
     showDiceResult: false,
     // 角色11：诡变诗杰-王浩 - 胶诗
     r11Points: [],
-    r11ActiveSkills: []
+    r11ActiveSkills: [],
+    // 角色12：勤政誓杰-阿卜来提 - 寡言
+    role12SeatSelections: [false, false, false, false, false, false, false, false, false],
+    role12CardTypeSelections: [false, false, false],
+    role12CardTypeLabels: ['基本牌', '锦囊牌', '装备牌']
   },
 
   onLoad(options) {
@@ -113,6 +117,8 @@ Page({
       this.initRole10Data();
     } else if (type === 'role11') {
       this.initRole11Data();
+    } else if (type === 'role12') {
+      this.initRole12Data();
     }
   },
 
@@ -448,7 +454,8 @@ Page({
       role4: '文晓帅',
       role5: '王知翰',
       role6: '黄奕龙',
-      role8: '胶尅'
+      role8: '胶尅',
+      role12: '阿卜来提'
     };
     const roleName = roleNameMap[this.data.type];
     if (!roleName) return;
@@ -467,7 +474,8 @@ Page({
           role4: this.resetRole4Page,
           role5: this.resetRole5Page,
           role6: this.resetRole6Page,
-          role8: this.resetRole8Page
+          role8: this.resetRole8Page,
+          role12: this.resetRole12Page
         };
         const resetHandler = resetMap[this.data.type];
         if (resetHandler) {
@@ -600,6 +608,18 @@ Page({
     });
     wx.removeStorageSync('role8KingCard');
     wx.removeStorageSync('role8SmallKingCard');
+    wx.showToast({ title: '已刷新', icon: 'success' });
+  },
+
+  resetRole12Page() {
+    const role12SeatSelections = this.getDefaultRole12SeatSelections();
+    const role12CardTypeSelections = this.getDefaultRole12CardTypeSelections();
+
+    this.setData({
+      role12SeatSelections,
+      role12CardTypeSelections
+    });
+    this.saveRole12Selections(role12SeatSelections, role12CardTypeSelections);
     wx.showToast({ title: '已刷新', icon: 'success' });
   },
 
@@ -2001,5 +2021,59 @@ Page({
     const r11Points = pointValues.map(v => ({ value: v, active: false }));
     this.setData({ r11Points, r11ActiveSkills: [] });
     wx.showToast({ title: '已重置', icon: 'success' });
+  },
+
+  getDefaultRole12SeatSelections() {
+    return [false, false, false, false, false, false, false, false, false];
+  },
+
+  getDefaultRole12CardTypeSelections() {
+    return [false, false, false];
+  },
+
+  saveRole12Selections(role12SeatSelections, role12CardTypeSelections) {
+    wx.setStorageSync('role12Selections', {
+      role12SeatSelections,
+      role12CardTypeSelections
+    });
+  },
+
+  initRole12Data() {
+    const savedSelections = wx.getStorageSync('role12Selections') || {};
+    const role12SeatSelections = Array.isArray(savedSelections.role12SeatSelections) &&
+      savedSelections.role12SeatSelections.length === 9
+      ? savedSelections.role12SeatSelections.map(item => !!item)
+      : this.getDefaultRole12SeatSelections();
+    const role12CardTypeSelections = Array.isArray(savedSelections.role12CardTypeSelections) &&
+      savedSelections.role12CardTypeSelections.length === 3
+      ? savedSelections.role12CardTypeSelections.map(item => !!item)
+      : this.getDefaultRole12CardTypeSelections();
+
+    this.setData({
+      title: '勤政誓杰',
+      skillName: '寡言',
+      color: '#8AB377',
+      bgGradient: 'linear-gradient(135deg, #233126 0%, #221f19 56%, #393224 100%)',
+      icon: '🕌',
+      storageKey: 'role12Selections',
+      role12SeatSelections,
+      role12CardTypeSelections
+    });
+  },
+
+  toggleRole12Seat(e) {
+    const { index } = e.currentTarget.dataset;
+    const role12SeatSelections = [...this.data.role12SeatSelections];
+    role12SeatSelections[index] = !role12SeatSelections[index];
+    this.setData({ role12SeatSelections });
+    this.saveRole12Selections(role12SeatSelections, this.data.role12CardTypeSelections);
+  },
+
+  toggleRole12CardType(e) {
+    const { index } = e.currentTarget.dataset;
+    const role12CardTypeSelections = [...this.data.role12CardTypeSelections];
+    role12CardTypeSelections[index] = !role12CardTypeSelections[index];
+    this.setData({ role12CardTypeSelections });
+    this.saveRole12Selections(this.data.role12SeatSelections, role12CardTypeSelections);
   }
 });

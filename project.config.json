@@ -15,9 +15,15 @@
     "minifyWXML": true
   },
   "compileType": "miniprogram",
+  "cloudfunctionRoot": "cloudfunctions/",
   "simulatorPluginLibVersion": {},
   "packOptions": {
-    "ignore": [],
+    "ignore": [
+      {
+        "type": "file",
+        "value": "images/勤政誓杰-阿卜来提.png"
+      }
+    ],
     "include": []
   },
   "appid": "wx6870905e64a85bba",

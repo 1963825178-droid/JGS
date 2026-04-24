@@ -1,6 +1,13 @@
 // app.js - 游戏角色技能信息记录管理小程序
 App({
   onLaunch() {
+    if (wx.cloud) {
+      wx.cloud.init({
+        env: 'cloud1-2gwec6xx7cc079ab',
+        traceUser: true
+      });
+    }
+
     // 初始化默认数据
     this.initStorageData();
   },

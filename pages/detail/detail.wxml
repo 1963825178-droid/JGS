@@ -18,12 +18,13 @@
   </view>
 
   <!-- 技能名称和范围说明（role3~11 使用流式布局） -->
-  <view class="skill-header-flow" wx:if="{{type === 'role3' || type === 'role4' || type === 'role5' || type === 'role6' || type === 'role7' || type === 'role8' || type === 'role9' || type === 'role10' || type === 'role11'}}">
+  <view class="skill-header-flow" wx:if="{{type === 'role3' || type === 'role4' || type === 'role5' || type === 'role6' || type === 'role7' || type === 'role8' || type === 'role9' || type === 'role10' || type === 'role11' || type === 'role12'}}">
     <view class="skill-name">【{{skillName}}】</view>
     <view class="range-note" wx:if="{{type === 'role3'}}">可食用牌指的是牌面插画包含正常食材的牌</view>
     <view class="range-note" wx:if="{{type === 'role4'}}">调整手牌数后可点击记录；转化牌后点击已记录的牌名以移除</view>
     <view class="range-note" wx:if="{{type === 'role5'}}">当你展示手牌时，你获得1点蓄力点</view>
     <view class="range-note" wx:if="{{type === 'role11'}}">点击点数以点亮，点亮后下方展示对应技能</view>
+    <view class="range-note" wx:if="{{type === 'role12'}}">点击号码选择你预测的角色或牌类型，预测成功或失败后再次点击该号码以使之变暗</view>
   </view>
 
   <!-- 角色1：装备栏废除区域 -->
@@ -848,6 +849,58 @@
           </view>
         </view>
       </block>
+    </view>
+  </view>
+
+  <!-- 角色12：勤政誓杰 - 寡言 -->
+  <view class="role12-section" wx:if="{{type === 'role12'}}">
+    <view class="role12-panel role12-interaction-panel">
+      <view class="refresh-title-row role12-refresh-row">
+        <view class="role12-panel-title">预测记录</view>
+        <view class="role-refresh-inline-btn" bindtap="onRoleRefreshTap">
+          <text class="role-refresh-text">刷新</text>
+        </view>
+      </view>
+
+      <view class="role12-block">
+        <view class="role12-block-title">预测角色号码</view>
+        <view class="role12-seat-grid">
+          <block wx:for="{{role12SeatSelections}}" wx:key="index">
+            <view
+              class="role12-seat-cell {{item ? 'role12-seat-cell-active' : ''}}"
+              bindtap="toggleRole12Seat"
+              data-index="{{index}}"
+            >
+              <text class="role12-seat-text">{{index + 1}}</text>
+            </view>
+          </block>
+        </view>
+      </view>
+
+      <view class="role12-block role12-type-block">
+        <view class="role12-block-title">预测牌类型</view>
+        <view class="role12-type-grid">
+          <block wx:for="{{role12CardTypeLabels}}" wx:key="*this">
+            <view
+              class="role12-type-chip {{role12CardTypeSelections[index] ? 'role12-type-chip-active' : ''}}"
+              bindtap="toggleRole12CardType"
+              data-index="{{index}}"
+            >
+              <text class="role12-type-text">{{item}}</text>
+            </view>
+          </block>
+        </view>
+      </view>
+    </view>
+
+    <view class="role12-note-card role12-note-card-primary">
+      <view class="role12-note-title">时机提示</view>
+      <view class="role12-note-text">“发动技能时”大致可以理解为一名玩家告知其将发动某技能且指定技能目标或将牌置于处理区时，你发动“寡言”的时机优先度很高，请留意发动技能的时机，以免错过机会、降低收益</view>
+    </view>
+
+    <view class="role12-note-card role12-note-card-secondary">
+      <view class="role12-note-title">伤害结算</view>
+      <view class="role12-note-text">伤害结算中有：伤害结算开始时、造成伤害时、受到伤害时、造成伤害后、受到伤害后、伤害结算结束时六个时机。</view>
     </view>
   </view>
 </view>

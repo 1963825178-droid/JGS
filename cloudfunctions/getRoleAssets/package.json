@@ -1,0 +1,9 @@
+{
+  "name": "get-role-assets",
+  "version": "1.0.0",
+  "description": "Return temporary URLs for private role assets.",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

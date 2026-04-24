@@ -1514,16 +1514,16 @@
 }
 
 .grid-container {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12rpx;
   margin-bottom: 20rpx;
-  justify-content: center;
 }
 
 .grid-cell {
-  width: calc((100% - 24rpx) / 3);
-  height: 100rpx;
+  width: 100%;
+  min-height: 96rpx;
+  aspect-ratio: 1 / 1;
   background: rgba(255, 255, 255, 0.05);
   border: 2rpx solid rgba(255, 255, 255, 0.12);
   border-radius: 16rpx;
@@ -1531,6 +1531,7 @@
   align-items: center;
   justify-content: center;
   transition: all 0.3s ease;
+  box-sizing: border-box;
 }
 
 .grid-cell:active {
@@ -1794,6 +1795,144 @@
   font-size: 26rpx;
   color: #ccc;
   line-height: 1.8;
+}
+
+/* ========== 角色12：勤政誓杰 - 寡言 ========== */
+.role12-section {
+  padding: 20rpx 30rpx 80rpx;
+  box-sizing: border-box;
+}
+
+.role12-panel {
+  background: linear-gradient(180deg, rgba(34, 31, 25, 0.92) 0%, rgba(25, 40, 29, 0.9) 100%);
+  border: 2rpx solid rgba(138, 179, 119, 0.24);
+  border-radius: 24rpx;
+  box-shadow: 0 16rpx 40rpx rgba(0, 0, 0, 0.24), 0 0 24rpx rgba(138, 179, 119, 0.12);
+  padding: 28rpx 24rpx 24rpx;
+}
+
+.role12-refresh-row {
+  margin-bottom: 26rpx;
+}
+
+.role12-panel-title {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #f1eadb;
+}
+
+.role12-block + .role12-block {
+  margin-top: 28rpx;
+}
+
+.role12-block-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #9a865e;
+  margin-bottom: 18rpx;
+}
+
+.role12-seat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12rpx;
+}
+
+.role12-seat-cell {
+  width: 100%;
+  min-height: 92rpx;
+  aspect-ratio: 1 / 1;
+  border-radius: 18rpx;
+  background: rgba(255, 255, 255, 0.04);
+  border: 2rpx solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.25s ease;
+  box-sizing: border-box;
+}
+
+.role12-seat-cell:active,
+.role12-type-chip:active {
+  transform: scale(0.96);
+}
+
+.role12-seat-cell-active,
+.role12-type-chip-active {
+  background: rgba(138, 179, 119, 0.2);
+  border-color: rgba(138, 179, 119, 0.7);
+  box-shadow: 0 0 20rpx rgba(138, 179, 119, 0.28);
+}
+
+.role12-seat-text {
+  font-size: 42rpx;
+  font-weight: 700;
+  color: #646464;
+  transition: color 0.25s ease;
+}
+
+.role12-seat-cell-active .role12-seat-text,
+.role12-type-chip-active .role12-type-text {
+  color: #f6fff0;
+  text-shadow: 0 0 16rpx rgba(138, 179, 119, 0.42);
+}
+
+.role12-type-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14rpx;
+}
+
+.role12-type-chip {
+  min-height: 96rpx;
+  padding: 0 12rpx;
+  border-radius: 18rpx;
+  background: rgba(255, 255, 255, 0.04);
+  border: 2rpx solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: all 0.25s ease;
+  box-sizing: border-box;
+}
+
+.role12-type-text {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #8a8a8a;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.role12-note-card {
+  margin-top: 20rpx;
+  border-radius: 20rpx;
+  padding: 24rpx 24rpx 26rpx;
+  box-shadow: 0 12rpx 28rpx rgba(0, 0, 0, 0.2);
+}
+
+.role12-note-card-primary {
+  background: linear-gradient(180deg, rgba(19, 38, 27, 0.94) 0%, rgba(34, 31, 25, 0.92) 100%);
+  border: 2rpx solid rgba(138, 179, 119, 0.22);
+}
+
+.role12-note-card-secondary {
+  background: linear-gradient(180deg, rgba(34, 31, 25, 0.94) 0%, rgba(43, 39, 29, 0.92) 100%);
+  border: 2rpx solid rgba(154, 134, 94, 0.24);
+}
+
+.role12-note-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #f1eadb;
+  margin-bottom: 14rpx;
+}
+
+.role12-note-text {
+  font-size: 26rpx;
+  line-height: 1.8;
+  color: #d5d3ca;
 }
 
 
